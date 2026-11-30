@@ -3184,6 +3184,60 @@ async function rescueWriteTwoStep(kind, seg) {
   return [out];
 }
 
+/* 写作题分三步解析（2026-11-30）
+   起因：宁波卷读后续写那一块有 2050 字，一次要它吐出「原文逐段+中文翻译、写作要求、
+   情节脉络、十句骨架、段落框架、范文两段+翻译、好词好句」一整包，模型输出到一半被截断，
+   JSON 尾巴断掉 → 整块 0 篇 → 补解析（还是一次要全）再失败 → 弹「读后续写没解析出来」。
+   拆成三步、每步只吐一小块，单步都远在输出上限之内。 */
+const WRITE_PART_1 = '\n\n【本次特别要求 · 只做第 1 步：转录原文】这一段是写作题。'
+  + '这一次**只做两件事**：① 把卷面给的英文材料按自然段逐段转录进 paragraphs（每段配中文翻译）；'
+  + '② 把写作要求原样抄进 task。'
+  + '**不要写范文、不要写骨架、不要给好词好句** —— sample / expressions 给空数组 []，'
+  + 'plotLine / tenSents / outline / points / analysis 一律留空。'
+  + 'kind / label 照常，questions 必须是空数组 []。';
+
+const WRITE_PART_2 = '\n\n【本次特别要求 · 只做第 2 步：写骨架】这一段是写作题，原文和写作要求**已经另行转录过**。'
+  + '这一次**只写骨架，不要重复原文**：task（写作要求原样）、points（审题要点）、'
+  + 'outline（段落框架：应用文固定三段式；续写写两段各写什么）、'
+  + 'plotLine（续写专用：summary / conflict / arc / openers / bridge / plan 三条规划）、'
+  + 'tenSents（续写专用十句五定）、analysis（应用文专用：内容 / 结构 / 语言 三维度分析）。'
+  + '**paragraphs / sample / expressions 一律给空数组 []。**'
+  + 'kind / label 照常，questions 必须是空数组 []。';
+
+/* 三步串起来：原文 → 骨架 → 范文。哪一步失败就跳过，能拼多少拼多少 */
+async function parseWriteInParts(kind, text) {
+  const steps = [WRITE_PART_1, WRITE_PART_2, WRITE_STEP_B];
+  const got = [];
+  for (let i = 0; i < steps.length; i++) {
+    try {
+      const r = await rescueOne(kind, text, steps[i]);
+      const p = (r || []).filter(function (x) { return kindOf(x) === kind; })[0];
+      if (p) got.push(p);
+    } catch (e) { console.warn('[写作三步] 第 ' + (i + 1) + ' 步失败：' + e.message); }
+    if (i < steps.length - 1) await sleep(150);
+  }
+  if (!got.length) return [];
+  /* 字段合并：先到的有内容的算数（第 1 步给原文和要求，第 2 步给骨架，第 3 步给范文） */
+  const out = {};
+  got.forEach(function (p) {
+    Object.keys(p).forEach(function (k) {
+      const v = p[k];
+      if (v == null) return;
+      if (Array.isArray(v)) {
+        if (!v.length) return;
+        if (!Array.isArray(out[k]) || !out[k].length) out[k] = v;
+      } else if (typeof v === 'object') {
+        if (!out[k] || !Object.keys(out[k]).length) out[k] = v;
+      } else if (v !== '' && !out[k]) out[k] = v;
+    });
+  });
+  out.kind = kind;
+  out.label = out.label || (kind === 'continuation' ? '读后续写' : '应用文写作');
+  out.questions = [];
+  console.log('[写作三步] ' + kindName(kind) + ' 拼回 ' + Object.keys(out).join('/'));
+  return [normalizePassage(out)];
+}
+
 /* 解析完盘点：少了哪种题型就单独补解析，全程自动 */
 async function autoRescueMissing(transcript, data) {
   const expected = expectKinds(transcript);
@@ -3214,10 +3268,10 @@ async function autoRescueMissing(transcript, data) {
          先单独要骨架（要求 / 要点 / 框架 / 脉络 / 原文），再单独要范文和好词好句，
          代码里合并。一次要 6 个字段模型给不全，拆开就稳了。 */
       if (isWriteKind(k) && (!got.length || hasThinWrite(got))) {
-        setRunLabel('' + kindName(k) + '内容不全，正在分两步重做（先要点、再范文）…');
-        const two = await rescueWriteTwoStep(k, seg);
-        /* 谁完整度高用谁：两步法也可能只补回一半，但那一半比上一版多 */
-        if (two.length) got = [betterWrite(got[0], two[0])];
+        setRunLabel('' + kindName(k) + '内容不全，正在分三步重做（原文 → 骨架 → 范文）…');
+        const three = await parseWriteInParts(k, seg);
+        /* 谁完整度高用谁：三步法也可能只补回一半，但那一半比上一版多 */
+        if (three.length) got = [betterWrite(got[0], three[0])];
       }
       /* 整段补不出来（多半是输出太长被截断）→ 按题号拆开、逐份补，最后合并。
          完形 15 空一次要吐两万字符，超出免费模型上限，不拆必然失败。 */
@@ -4326,6 +4380,15 @@ async function parseInChunks(transcript) {
   let doneN = 0;
   const results = await mapLimited(chunks, PARSE_CONC, async function (chunk, i) {
     try {
+      /* 写作块先走三步（原文 → 骨架 → 范文）。
+         2026-11-30：读后续写一块常有 2000 字以上，一次要求全给必被截断，
+         整块 0 篇、补解析也救不回 —— 详见 parseWriteInParts 注释。 */
+      const ck = guessKindOfChunk(chunk.text);
+      if (isWriteKind(ck) && chunk.text.length > 900) {
+        const w = await parseWriteInParts(ck, chunk.text);
+        if (w.length) return { i: i, d: { passages: w }, got: w };
+        console.warn('[分批解析] 第 ' + (i + 1) + ' 块写作题三步法没拼出内容，改走常规解析');
+      }
       let r = await parseOneChunk(chunk.text, '', chunk.nos);
       /* 写作块解析成「空壳」（缺写作要求 / 范文）→ 立刻换强提示重做一次。
          以前这种情况直接落地，页面上就是「作文内容没解析出来」+ 右栏几条好词好句。 */
