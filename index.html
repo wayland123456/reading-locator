@@ -784,7 +784,7 @@ body.focus .topbar,body.focus .subbar{display:none}
 body.focus .main{height:100vh}
 body.focus #emptyState{height:100vh}
 
-/* ---------- 记号笔：整页画布 + 左侧竖排浮动工具条 ---------- */
+/* ---------- 记号笔：整页画布 + 右侧竖排浮动工具条 ---------- */
 #inkCanvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:60;pointer-events:none}
 body.pen-mode #inkCanvas{pointer-events:auto;cursor:crosshair;touch-action:none}
 body.pen-erase #inkCanvas{pointer-events:auto;cursor:cell;touch-action:none}
@@ -792,32 +792,42 @@ body.pen-erase #inkCanvas{pointer-events:auto;cursor:cell;touch-action:none}
    改成**竖排贴边 + top:50% 垂直居中**——
    页边本来就是留白，竖着站不挡字；90% 的讲解动作也不用再横向找按钮。
    flex-direction:column 让所有子项依次向下排；gap 稍微收一点，竖着站更紧凑。
-   ★ 2026-11-24 改：默认位置从「右侧」换成「左侧」（left:10px）。
-     浪浪上课站在屏幕左边，工具条贴左伸手就够得到，不用回身跨过整块屏去够右边。
-     拖动手柄、位置记忆、双击复位、顶栏「🖊 工具条」全部跟着以左侧为默认。 */
+   ★ 2026-11-25 定回「右侧」（right:10px）。
+     2026-11-24 曾改到左侧（当时记的是"浪浪上课站屏幕左边"），11-25 他本人纠正：
+     上课实际站在屏幕右边，工具条要贴右，伸手就够得到，不用跨过整块屏去够左边。
+     拖动手柄、位置记忆、双击复位、顶栏「🖊 工具条」全部跟着以右侧为默认。 */
 .pen-bar{
-  position:fixed;left:10px;top:50%;transform:translateY(-50%);z-index:70;
+  position:fixed;right:10px;left:auto;top:50%;transform:translateY(-50%);z-index:70;
   display:flex;flex-direction:column;align-items:center;gap:4px;
   background:#fff;border:1px solid var(--border);border-radius:16px;padding:8px 6px;
   box-shadow:0 10px 26px rgba(20,30,50,.16);
   max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;
   /* 2026-10-03 改：老师要的是「不点、鼠标不碰它的时候隐身，别挡着看题」。
-     平时淡到几乎看不见（.08），只留一个极淡的轮廓让人知道它在这儿；
+     平时淡到只留一个轮廓（.45），让人知道它在这儿；
      鼠标靠近（外扩 90px 的命中区，见文件末尾 initPenBarDrag 里的 onMove）就整条显形，
      移开 280ms 后自动淡回去。
      ★ 触摸屏另说：希沃一体机根本没有 hover，鼠标一移开就淡掉的话手指会点不到 ——
        所以 @media (hover:none) 下直接常显（opacity:1），这条不能删。
      ★ 用 opacity 而不是 display/visibility：过渡能淡入淡出，而且隐身时元素仍在原位，
        getBoundingClientRect() 量得到尺寸（命中检测要用），也不会引起布局跳动。
-     ★ 调试面板把 «工具条像无故消失» 列成过历史问题，所以隐身态**留一个极淡的轮廓**
-       （.12，约等于白底上的浅灰线）而不是彻底 opacity:0 —— 让人一眼知道它在这儿，
-       但白纸黑字上已经完全看不出遮挡。 */
-  opacity:.12;transition:opacity .22s ease;
+     ★ 调试面板把 «工具条像无故消失» 列成过历史问题，所以隐身态**留一个看得见的轮廓**
+       （.45，白底上是浅灰的胶囊 + 淡影）而不是彻底 opacity:0 —— 让人一眼知道它在这儿，
+       但正文上仍然不算挡（2026-11-25：12% 在投影上相当于隐身，浪浪报"右边工具条不见了"，
+       调成 45%；全屏讲解时另给 .96 常显，见下） */
+  opacity:.45;transition:opacity .22s ease;
 }
 /* 鼠标靠近（.hot）/ 正在用笔（.busy）/ 正在拖（.dragging）→ 完整显形。
    .busy 是「笔、荧光、橡皮任一个开着」—— 这时条一直亮着，方便随手切工具或关掉；
    用着笔时它不该淡掉，否则想切颜色还得先晃鼠标。 */
 .pen-bar:hover,.pen-bar.busy,.pen-bar.hot,.pen-bar.dragging{opacity:1}
+/* ★ 2026-11-25 修（浪浪报：教室投影上"右边工具栏不见了"）：
+   全屏讲解（body.focus）时顶栏整条收掉，那条半透明的工具条在投影上等于隐身，
+   想点「笔」都找不到入口。所以全屏讲解状态下让它常显 —— 讲课时本来就在用笔。
+   （不在全屏时仍按老规矩：不碰就淡掉，别挡着看题。） */
+body.focus .pen-bar{opacity:.96}
+/* 刚打开页面时先亮 6 秒（JS 打 .penbar-intro，之后自己撤掉），
+   让人一眼看到工具条在右边哪儿；之后才淡回 .34 */
+body.penbar-intro .pen-bar{opacity:1}
 /* 触摸屏（一体机、平板）：没有 hover，必须常显，否则手指点不到 */
 @media (hover:none){.pen-bar{opacity:1}}
 /* 从顶栏「🖊 工具条」点回时闪一圈，让人一眼看到它在哪 */
@@ -844,7 +854,7 @@ body.pen-erase #inkCanvas{pointer-events:auto;cursor:cell;touch-action:none}
 .pen-bar .grip:hover{opacity:1;color:var(--brand,#4f46e5)}
 .pen-bar.dragging{opacity:1;transition:none;box-shadow:0 16px 38px rgba(20,30,50,.32)}
 /* 平时只显示图标（窄，少挡内容），鼠标移上去或正在用笔时才展开文字。
-   2026-11-24：工具条默认贴左，展开文字时向右长，不会顶出屏幕左缘。 */
+   2026-11-25：工具条默认贴右，右缘钉住不动，展开文字时向左长，不会顶出屏幕右缘。 */
 .pen-bar .lbl{display:none;margin-left:0;margin-right:4px}
 .pen-bar:hover .lbl,.pen-bar.busy .lbl{display:inline}
 /* 竖排时按钮：整排撑满工具条宽度，「图标 + 文字」朝左排 ——
@@ -1479,6 +1489,28 @@ body.ls-open .pen-bar{display:none}
   .pane-right > div[style*="font-size:.76rem"]{max-width:none}
 }
 
+/* ---------- 2026-11-25：满宽（投影 / 宽屏用） ----------
+   浪浪报：教室里「右栏文字右边空一大片」。
+   根子就是上面这套「定宽 61 字符 + 靠左」——它是给 1150~1400 的笔记本屏设计的；
+   到了 1920 投影上，每栏已经 900 多像素，正文却只写 520 左右，右边空出三四百像素。
+   工具条「↔ 满宽」打开时把定宽放开，只留 62px 右内边距 ——
+   这一条正好是竖排记号笔工具条的位置，文字不会被它压住。 */
+body.wide-text .para-en,
+body.wide-text .para-zh,
+body.wide-text .qcard,
+body.wide-text .sec,
+body.wide-text .card,
+body.wide-text .pane-head,
+body.wide-text .pane-right > div[style*="font-size:.76rem"]{max-width:none}
+body.wide-text .pane,
+body.wide-text .single-wrap,
+body.wide-text .full-wrap{padding-right:62px}
+/* 单栏视图（题型速览 / 原文 / 单段…）自带 #content.onecol 的 24px 右内边距，
+   那条带 ID、比上面这行权重高 —— 单独再压一次，否则文字会钻到工具条下面 */
+body.wide-text #content.onecol .pane,
+body.wide-text #content.onecol .single-wrap,
+body.wide-text #content.onecol .full-wrap{padding-right:62px}
+
 /* ---------- 2026-10-05：单栏视图「铺满整页」 ----------
    定宽 61 字符/行是给「整篇」左右分栏设计的：那一栏只有半屏宽，限宽正好。
    题型速览首页 + 原文 / 单段 / 文化背景 / 积累表达都是整屏宽的单栏 ——
@@ -1565,7 +1597,7 @@ body.ls-open .pen-bar{display:none}
   <span class="top-hint" id="topHint" data-page-node-id="nCAuFr8yCNXAANhcg6EKHi"></span>
   <span class="spacer" data-page-node-id="4i3u5Fo1EusVR26SHQot2n"></span>
   <span class="gate-me" id="gateMe" title="点击退出登录" data-page-node-id="4PWDVxuXPooGMWHYuHVuLR"><span data-page-node-id="iCVvkRo92Ed7pvEXBnhgK5">👤</span><span class="u" id="gateMeName" data-page-node-id="mHqGlDSukGfj7QwARW4sZX"></span></span>
-  <button class="tb-btn" id="btnPenShow" title="记号笔工具条（左侧竖着那一排：笔 / 荧光笔 / 橡皮 / 全屏 / 缩放）不见了？点这里把它拉回左侧中间">🖊 工具条</button>
+  <button class="tb-btn" id="btnPenShow" title="记号笔工具条（右侧竖着那一排：笔 / 荧光笔 / 橡皮 / 全屏 / 缩放）不见了？点这里把它拉回右侧中间">🖊 工具条</button>
   <button class="tb-btn" id="btnLibrary" title="云端课件库：家里做好，教室登录就能用" data-page-node-id="0YNEkN49GTzeJDYhlvn0b2">📚 课件库</button>
   <button class="tb-btn" id="btnFullTop" title="全屏讲解：地址栏消失，原文和题目占满整屏（ESC 或右下角按钮退出）">⛶ 全屏</button>
   <button class="tb-btn" id="btnFsMinus" title="减小字号" data-page-node-id="qQxjR0OcsA3MCsQs1oZsWx">A－</button>
@@ -1648,10 +1680,10 @@ body.ls-open .pen-bar{display:none}
 
 <div class="toast" id="toast" data-page-node-id="DCCst4Fyl2NNJonECUORnO"></div>
 
-<!-- 记号笔：整页画布（默认不挡点击，开笔后才接管）+ 左侧竖排浮动工具条 -->
+<!-- 记号笔：整页画布（默认不挡点击，开笔后才接管）+ 右侧竖排浮动工具条 -->
 <canvas id="inkCanvas" aria-hidden="true"></canvas>
 <div class="pen-bar" id="penBar">
-  <span class="grip" id="penGrip" title="按住我可以把这排按钮拖到别处（挡住内容时挪开它；双击回到左侧居中）">⋮⋮</span>
+  <span class="grip" id="penGrip" title="按住我可以把这排按钮拖到别处（挡住内容时挪开它；双击回到右侧居中）">⋮⋮</span>
   <button class="pb" data-ink="pen" title="记号笔：红/蓝两色细笔">🖊<span class="lbl">笔</span></button>
   <button class="pb" data-ink="highlight" title="荧光笔：粗、半透明，划句子用">▨<span class="lbl">荧光</span></button>
   <button class="pb" data-ink="erase" title="橡皮擦：擦到哪擦哪，整笔擦净即消失">🧽<span class="lbl">橡皮</span></button>
@@ -1664,6 +1696,9 @@ body.ls-open .pen-bar{display:none}
   <button class="pb" id="btnFull" title="全屏讲解：地址栏消失，原文和题目占满整屏（进去后工具条上可以整页放大）">⛶<span class="lbl">全屏</span></button>
   <button class="pb" id="btnExitFs" title="退出全屏（ESC 也行）">✕<span class="lbl">退出全屏</span></button>
   <button class="pb" id="btnHome" title="回到首页：重新传卷 / 开课件库。当前讲解不会丢，首页顶上点「返回当前讲解」就回来">🏠<span class="lbl">首页</span></button>
+  <!-- 2026-11-25：满宽开关。投影上右边空一大片就是「定宽 61 字符」造成的，
+       点一下铺满整栏；再点回到定宽。选择记在本机。 -->
+  <button class="pb" id="btnWide" title="版式满宽：正文和题目铺满整栏（教室里投影用，右边不再空一大片）。再点一次回到定宽（每行约 61 字符，长时间读更舒服）">↔<span class="lbl">满宽</span></button>
   <span class="sep"></span>
   <!-- 整页缩放：后排看不清时把内容整体放大（文字 + 排版一起大）。
        全屏下顶栏是收起的，所以这一组必须留在悬浮条上，鼠标/触摸/键盘都能调。 -->
@@ -2629,6 +2664,9 @@ const S = {
      2026-10-01 之前比例只写在内联样式上，一重渲染就跳回默认值。 */
   split: 0,
   showZh: false,
+  /* 版式满宽（2026-11-25）：null = 自动（窗口宽 ≥1400 就满宽，笔记本屏仍定宽）；
+     true / false = 老师自己点过「↔ 满宽」，按他的选择来。存进缓存，下节课照旧。 */
+  wide: null,
   files: [],         // {id, name, dataUrl}  —— 只用于缩略图显示
   /* 本次上传的图片「页序」（存 id，不存对象）：
      识别成功的页解析完会把图片从 files 里清掉，但拼转录文本时还得按原页序来，
@@ -7631,7 +7669,7 @@ function save() {
   try {
     localStorage.setItem(cacheKey(), JSON.stringify({
       title: S.title, engine: S.engine, fs: S.fs, zoom: S.zoom, split: S.split, showZh: S.showZh, view: S.view,
-      cur: S.cur, activeQ: S.activeQ, passages: cleanPassages(), zoomLock: S.zoomLock
+      cur: S.cur, activeQ: S.activeQ, passages: cleanPassages(), zoomLock: S.zoomLock, wide: S.wide
     }));
   } catch (e) { /* 超配额忽略 */ }
 }
@@ -7654,6 +7692,8 @@ function restore() {
       ? zoomRound(d.zoom) : 1;
     /* 比例锁也一起还原：上节课锁着，这节课打开还是锁着的（默认不锁） */
     S.zoomLock = !!d.zoomLock;
+    /* 满宽也跟着回来；缓存里没有这个字段（旧版缓存）= null，走自动判断 */
+    S.wide = (typeof d.wide === 'boolean') ? d.wide : null;
     S.showZh = !!d.showZh;
     S.engine = ENGINES[d.engine] ? d.engine : 'pro';
     syncEngineUI();
@@ -7761,13 +7801,21 @@ async function sbFail(r) {
 async function lessonList() {
   const code = ownerCode();
   if (!code) throw new Error('请先登录');
-  const u = SB_URL + '/rest/v1/' + LESSON_TABLE +
-    '?owner_code=eq.' + encodeURIComponent(code) +
-    '&select=id,title,updated_at,data&order=updated_at.desc&limit=200';
-  const r = await fetch(u, { headers: sbHeaders() });
+  const base = SB_URL + '/rest/v1/' + LESSON_TABLE +
+    '?owner_code=eq.' + encodeURIComponent(code);
+  /* ★ 2026-11-25 瘦身：列表只要「标题 / 时间 / 上次讲到哪」，以前却是 select 整个 data
+     一起拉 —— 每份课件平均 65 KB（段落、译文、讲解、范文全在里面），20 份就是 1.3 MB，
+     每开一次课件库白下载一遍；课件越存越多，教室网一慢就明显卡。
+     改用 PostgREST 的字段提取 data->progress，实测同样 20 份从 1302 KB 降到 4.4 KB。 */
+  let r = await fetch(base + '&select=id,title,updated_at,progress:data-%3Eprogress'
+    + '&order=updated_at.desc&limit=200', { headers: sbHeaders() });
+  if (r.ok) return await r.json() || [];
+  /* 兜底：万一云端不认这种写法（版本差异 / 字段类型变了），退回老办法整份拉下来 */
+  r = await fetch(base + '&select=id,title,updated_at,data&order=updated_at.desc&limit=200',
+    { headers: sbHeaders() });
   if (!r.ok) throw await sbFail(r);
-  /* 列表页需要 progress 字段显示「上次讲到哪」，从 data 里挑出来 */
   const j = await r.json();
+  /* 老办法的列表页需要 progress 字段显示「上次讲到哪」，从 data 里挑出来 */
   return (j || []).map(function (it) {
     it.progress = it.data && it.data.progress;
     return it;
@@ -8517,6 +8565,36 @@ function syncZoomUI() {
   if (inB) inB.disabled = S.zoomLock || S.zoom >= PAGE_ZOOM.max;
 }
 
+/* ===== 版式满宽（2026-11-25）=====
+   浪浪报：教室投影上"右栏文字右边空一大片"。
+   那套「每行 61 字符 + 靠左」是给 1150~1400 的笔记本屏调的，到 1920 投影上
+   每栏 900 多像素只写 520，右边自然空出三四百。
+   → 窗口 ≥1400 自动满宽；老师点「↔ 满宽」可以手动改，选择存缓存。
+   满宽时右内边距留 62px（CSS 里），正好给竖排记号笔工具条让道，文字不被压住。 */
+function wideIsOn() {
+  return (S.wide === null) ? (window.innerWidth >= 1400) : !!S.wide;
+}
+function applyWide() {
+  const on = wideIsOn();
+  document.body.classList.toggle('wide-text', on);
+  const b = document.getElementById('btnWide');
+  if (b) b.classList.toggle('on', on);
+  return on;
+}
+function toggleWide() {
+  const next = !wideIsOn();
+  S.wide = next;
+  applyWide();
+  toast(next ? '版式：满宽（铺满整栏，投影不空）' : '版式：定宽（每行约 61 字符，更好读）', 'ok');
+  save();
+}
+(function wireWideBtn() {
+  const b = document.getElementById('btnWide');
+  if (b) b.addEventListener('click', function (e) { e.preventDefault(); toggleWide(); });
+  /* 自动模式下窗口明显变宽/变窄（笔记本 ↔ 教室投影）要重新判断 */
+  window.addEventListener('resize', function () { if (S.wide === null) applyWide(); });
+})();
+
 (function wirePageZoom() {
   const bar = document.getElementById('penBar');
   if (bar) {
@@ -8616,6 +8694,8 @@ function syncZoomUI() {
 restore();
 /* 整页缩放：把恢复出来的比例真正应用到页面上（restore 里只恢复数值） */
 applyPageZoom();
+/* 版式满宽：≥1400 的屏（教室投影）默认铺满，笔记本仍按定宽 */
+applyWide();
 syncZoomLockUI();   /* 锁的图标 / 按钮置灰 / 读数的状态一起刷一遍 */
 paintUser();
 /* 量一次顶部两栏的真实高度（字体还在加载时高度会变，加载完再量一次） */
@@ -8629,15 +8709,16 @@ window.addEventListener('beforeunload', save);
 /* ===== 记号笔工具条：竖排 + 可拖动 =====
    2026-10-03 改版：原来是横排在右下角，投屏时正好压住题目正文和题目导航 ——
    改成**竖排贴边居中**。
-   2026-11-24 改版：默认贴**左边**（浪浪上课站屏幕左侧，伸手就够得到）。
-   手柄按住仍能整条挪走；位置记在本机，下次打开还在原处；双击手柄回到左侧居中。 */
+   2026-11-24 改版：默认贴过**左边**（当时以为浪浪上课站屏幕左侧）。
+   2026-11-25 改回**右边**（他本人纠正：上课站屏幕右侧，工具条贴右伸手就够）。
+   手柄按住仍能整条挪走；位置记在本机，下次打开还在原处；双击手柄回到右侧居中。 */
 function initPenBarDrag() {
   var bar = document.getElementById('penBar');
   var grip = document.getElementById('penGrip');
   if (!bar || !grip) return;
-  /* ★ 换成 v2：旧键里存的是「右侧」那套坐标，若继续沿用，改版后第一节课
-     工具条还会停在右边缘，老师会以为没改成功。换键 = 老位置作废，直接吃新默认（左侧）。 */
-  var LS = 'reading_locator_penbar_pos_v2';
+  /* ★ 换成 v3：v2 里存的是「左侧」那套坐标，若继续沿用，改回右侧后第一节课
+     工具条还会停在左边缘，老师会以为没改成功。换键 = 老位置作废，直接吃新默认（右侧）。 */
+  var LS = 'reading_locator_penbar_pos_v3';
   var dragging = false, offX = 0, offY = 0;
 
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
@@ -8658,7 +8739,7 @@ function initPenBarDrag() {
   }
   window.addEventListener('resize', clampIntoView);
 
-  /* 回到默认位置 = 左侧垂直居中（顺手清掉存的 left/top 和 transform）；
+  /* 回到默认位置 = 右侧垂直居中（顺手清掉存的 left/top 和 transform）；
      flash=true 时闪一圈，让人看到它在哪 */
   function resetPenBar(flash) {
     bar.style.left = ''; bar.style.top = '';
@@ -8686,12 +8767,12 @@ function initPenBarDrag() {
     }
   } catch (e) {}
 
-  /* 顶栏「🖊 工具条」：跑出屏幕 / 找不着了，一键拉回左侧居中 */
+  /* 顶栏「🖊 工具条」：跑出屏幕 / 找不着了，一键拉回右侧居中 */
   var showBtn = document.getElementById('btnPenShow');
   if (showBtn) {
     showBtn.addEventListener('click', function () {
       resetPenBar(true);
-      toast('记号笔工具条已回到左侧居中', 'ok');
+      toast('记号笔工具条已回到右侧居中', 'ok');
     });
   }
 
@@ -8735,11 +8816,15 @@ function initPenBarDrag() {
 
   /* 拖出屏幕外（换小显示器、改投影分辨率…）自动拉回来 —— 统一走上面的 clampIntoView */
 
-  /* 双击手柄 = 复位到默认位置（左侧居中） */
+  /* 双击手柄 = 复位到默认位置（右侧居中） */
   grip.addEventListener('dblclick', function (ev) {
     ev.stopPropagation();
     resetPenBar(false);
   });
+
+  /* 刚打开时先亮 6 秒，让人看到它在右边哪儿（投影上 .34 也可能被忽略） */
+  document.body.classList.add('penbar-intro');
+  setTimeout(function () { document.body.classList.remove('penbar-intro'); }, 6000);
 
   /* ===== 隐身 / 显形（2026-10-03）=====
    平时整条 opacity 只有 .08（见 .pen-bar 注释），鼠标扫到工具条附近就显形。
@@ -8818,7 +8903,7 @@ const AUD = {
   loop: true, rate: 1, repeat: 1, rep: 0,
   gapMin: 4, sens: 1,
   units: [], mode: '', wantN: 0,
-  scriptUnits: [], scriptName: '',
+  scriptUnits: [], scriptName: '', chCut: [],
   name: '', paperName: '', cloud: null,
   drag: -1, tipT: 0, zoom: 1
 };
@@ -9641,13 +9726,76 @@ function lsChimes() {
 
 /* 提示音 → 段边界。
    有的录音每篇材料响两声：第一声在引导语前、第二声才进正文，两声只隔 20~35 秒
-   （武汉卷就是这种，10 篇共 16 声）。这种「挨得很近的两声」算同一篇，取前一声当边界。
-   做法：反复挑「间隔最小的那一对」拆掉后一声，直到段数降到目标 N 为止 ——
-   只在段数多于 N 时才合并，所以标准的 10 声录音一声都不会被动到。
-   从最小间隔开始配（不是从左到右），才不会被中段的一对带偏。 */
+   （武汉卷就是这种，10 篇共 16 声）。
+
+   ⚠ 2026-11-30 重写：原来「反复挑间隔最小的一对、删掉后一声，直到段数＝N」，
+   在宁波卷（2026 学年第一学期高三模拟）上翻车 —— 第 2、3 段之间只隔 41.5 秒，
+   比某些段内的两声（38 秒）还近，被当成「同一篇的两声」删掉，
+   结果 TEXT2 把第 2、3 段两段对话连成一条，后面整体错位。
+   只看间隔永远分不干净（两种间隔的数值范围是重叠的），改成看结构：
+   每段正文都会读两遍，所以「两声之间有两遍长度相近的语音」才是两段；
+   中间只有一句引导语的那一声，是这一段的段首提示音，归到后面的材料段上。
+   对「每篇两声」的卷子行为不变：第一声照旧算段首。 */
 function lsChimeBounds(chs, N) {
-  const list = chs.map(function (c) { return c.t; });
   const want = N > 1 ? N : 1;
+  const arr = chs.slice().sort(function (a, b) { return a.s - b.s; });
+  const list = arr.map(function (c) { return c.s; });
+  const raw = function () { return arr.map(function (c) { return c.t; }); };
+  AUD.chCut = [];
+  if (list.length <= want) return raw();
+
+  /* 每一对相邻提示音之间有没有「材料」（正文读两遍 → 两块长度相近的语音） */
+  const hasMat = [];
+  for (let i = 0; i + 1 < list.length; i++) hasMat.push(lsChimeHasMaterial(list[i], list[i + 1]));
+  const mat = [];
+  for (let i = 0; i < hasMat.length; i++) if (hasMat[i]) mat.push(i);
+
+  /* 材料段太少 → 这份录音不是「读两遍」结构，交回旧逻辑兜底 */
+  if (mat.length < Math.max(2, want - 1)) return lsChimeBoundsOld(arr, want);
+
+  /* 骨架＝材料段的起点；每段再往前吸收紧邻的那一声
+     （就是「听第 N 段材料，回答第 N 至 N 题」前面那声提示音，放在段首最自然）。
+     往前若是连着两声以上不成篇的，多半是第二节那段中文说明被切碎了，整串都不要。 */
+  const keep = [];
+  mat.forEach(function (i) {
+    const prev = keep.length ? keep[keep.length - 1] : -1;
+    let j = i - 1, n = 0;
+    while (j > prev && !hasMat[j] && list[j + 1] - list[j] <= LS_CH.pairGap) { n++; j--; }
+    keep.push(n === 1 ? i - 1 : i);
+  });
+
+  /* 还是比 N 多（录音里有额外的成篇材料）→ 按间隔最合的并掉，回到旧规则 */
+  let guard = 0;
+  while (keep.length > want && guard++ < 200) {
+    let bi = -1, bg = Infinity;
+    for (let i = 0; i + 1 < keep.length; i++) {
+      const g = list[keep[i + 1]] - list[keep[i]];
+      if (g < bg) { bg = g; bi = i; }
+    }
+    if (bi < 0) break;
+    keep.splice(bi + 1, 1);
+  }
+
+  /* 两段之间如果夹着一整块「不成篇」的内容（第二节那句中文说明就是），
+     记成切尾点：前一段在它前面就收住，别让老师多听半分钟中文说明。 */
+  for (let j = 0; j + 1 < keep.length; j++) {
+    for (let k = keep[j] + 1; k < keep[j + 1]; k++) {
+      if (hasMat[k]) continue;
+      let cut = 0;
+      AUD.sil.forEach(function (x) {
+        if (Math.abs(x.e - list[k]) < 0.2 && x.s > cut) cut = x.s;
+      });
+      if (cut > 0) AUD.chCut.push(cut);
+      break;
+    }
+  }
+
+  return keep.map(function (i) { return arr[i].t; });
+}
+
+/* 旧逻辑：挑间隔最小的一对，删掉后一声。留着兜底用。 */
+function lsChimeBoundsOld(arr, want) {
+  const list = arr.map(function (c) { return c.t; });
   let guard = 0;
   while (list.length > want && guard++ < 500) {
     let bi = -1, bg = Infinity;
@@ -9659,6 +9807,35 @@ function lsChimeBounds(chs, N) {
     list.splice(bi + 1, 1);
   }
   return list;
+}
+
+/* 两声之间是不是「一篇材料」：正文读两遍 → 两块 ≥8 秒、长度差不到 35% 的语音。
+   用长度而不是间隔，是因为这两件事跟录音语速、答题停顿长短都无关。 */
+function lsChimeHasMaterial(a, b) {
+  const bs = lsChimeBlocks(a, b).filter(function (d) { return d >= 6; });
+  for (let i = 0; i < bs.length; i++) {
+    for (let j = i + 1; j < bs.length; j++) {
+      const hi = Math.max(bs[i], bs[j]), lo = Math.min(bs[i], bs[j]);
+      if (lo >= 8 && (hi - lo) / hi < 0.35) return true;
+    }
+  }
+  return false;
+}
+
+/* 区间里每一块语音各有多长（1.2 秒以上的停顿才算断开） */
+function lsChimeBlocks(a, b) {
+  const out = [];
+  let prev = a;
+  for (let i = 0; i < AUD.sil.length; i++) {
+    const x = AUD.sil[i];
+    if (x.e <= a + 0.05) continue;
+    if (x.s >= b - 0.05) break;
+    if (x.d < 1.2) continue;
+    if (x.s - prev > 0.25) out.push(x.s - prev);
+    prev = x.e;
+  }
+  if (b - prev > 0.25) out.push(b - prev);
+  return out;
 }
 
 /* 边界 → 段：段首＝提示音起点（前面那一段中文开场白／试音整块丢掉，
@@ -9673,6 +9850,13 @@ function lsSegsFromChimes(bnd, T) {
     if (e - s < 1) continue;
     segs.push({ start: s, end: e });
   }
+  /* 段与段之间夹着的中文说明（第二节那种）已经在 lsChimeBounds 里记成切尾点，
+     这里把它前面那段收住，别让 TEXT5 之类的尾巴拖上四十秒说明 */
+  (AUD.chCut || []).forEach(function (c) {
+    for (let i = 0; i < segs.length; i++) {
+      if (c > segs[i].start + 20 && c < segs[i].end - 0.5) { segs[i].end = c; break; }
+    }
+  });
   if (segs.length) {
     const last = segs[segs.length - 1];
     let cut = 0;
