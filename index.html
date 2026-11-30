@@ -13,7 +13,7 @@
    版本号由 publish.js 自动维护（内容 hash），不要手改。
    本地双击 file:// 打开时取不到 version.txt，会静默跳过，不影响使用。 */
 (function () {
-  var APP_VER = '4eebcc90a5';
+  var APP_VER = '7aea8be1d6';
   try {
     var x = new XMLHttpRequest();
     x.open('GET', './version.txt?t=' + Date.now(), true);
@@ -1604,6 +1604,7 @@ body.wide-text #content.onecol .full-wrap{padding-right:62px}
   <button class="tb-btn icon" id="btnFsPlus" title="放大字号" data-page-node-id="qYRgxONqhh9gP3CpQfHD77">A＋</button>
   <button class="tb-btn" id="btnAddImg" data-page-node-id="zirITAiNm68Ao61jpIsCr6">＋ 上传图片</button>
   <button class="tb-btn" id="btnAddDoc" title="上传 docx / txt / PDF 试卷：直接从文件里取文字解析，不走识图，几秒就好、也不受限流影响" data-page-node-id="docBtn2026">📄 上传文档</button>
+  <button class="tb-btn" id="btnPasteTop" title="粘贴试卷文字直接解析（不走识图，最稳）。已有讲解时会问「并入当前讲解」，只补缺的那一块，其他题型原样保留">📋 粘贴文本</button>
   <button class="tb-btn" id="btnListen" title="听力训练：上传听力音频 + 试卷，自动按题裁开，每一段可以单独播放、循环、变速">🎧 听力</button>
   <button class="tb-btn" id="btnImport" data-page-node-id="WMc9UgxbpqbYQncXrbNVYu">导入 JSON</button>
   <button class="tb-btn solid" id="btnExport" data-page-node-id="QWNA9SHhcQjeMPqNnVKPyG">导出 JSON</button>
@@ -7541,6 +7542,14 @@ $('#btnReupBack').addEventListener('click', () => {
 });
 $('#btnRun').addEventListener('click', runPipeline);
 $('#btnPasteText').addEventListener('click', runFromText);
+/* 2026-11-30：顶栏常驻「📋 粘贴文本」。
+   以前这个入口只长在首页上传区，讲课时整卷就差一种题型（读后续写最典型），
+   老师找不到地方补 —— 连问两次「补充按钮在哪」。顶栏这个任何时候都点得到，
+   已有讲解时弹窗里会带「并入当前讲解」（默认勾上），只补缺的那一块。 */
+(function () {
+  const b = $('#btnPasteTop');
+  if (b) b.addEventListener('click', runFromText);
+})();
 
 /* 引擎档位。
    2026-10-01：目前只剩「标准档 pro」一档，顶栏和首页那两个只有单项的下拉都删了。
