@@ -13,7 +13,7 @@
    版本号由 publish.js 自动维护（内容 hash），不要手改。
    本地双击 file:// 打开时取不到 version.txt，会静默跳过，不影响使用。 */
 (function () {
-  var APP_VER = '60d6ce83a0';
+  var APP_VER = '4eebcc90a5';
   try {
     var x = new XMLHttpRequest();
     x.open('GET', './version.txt?t=' + Date.now(), true);
@@ -3204,11 +3204,18 @@ const WRITE_PART_2 = '\n\n【本次特别要求 · 只做第 2 步：写骨架�
   + '**paragraphs / sample / expressions 一律给空数组 []。**'
   + 'kind / label 照常，questions 必须是空数组 []。';
 
-/* 三步串起来：原文 → 骨架 → 范文。哪一步失败就跳过，能拼多少拼多少 */
-async function parseWriteInParts(kind, text) {
+/* 三步串起来：原文 → 骨架 → 范文。哪一步失败就跳过，能拼多少拼多少
+   2026-11-30：加 deadline（时间戳，毫秒）。写作题补解析是最容易「越补越久」的一段 ——
+   实测整卷卡在「读后续写正在单独补解析」上白等 5 分钟。超了预算就不再开下一步，
+   直接收摊，把这一段交给老师用「📋 粘贴试卷文本」补（比干等着快）。 */
+async function parseWriteInParts(kind, text, deadline) {
   const steps = [WRITE_PART_1, WRITE_PART_2, WRITE_STEP_B];
   const got = [];
   for (let i = 0; i < steps.length; i++) {
+    if (deadline && Date.now() > deadline) {
+      console.warn('[写作三步] 已超出补解析时间预算，第 ' + (i + 1) + ' 步起不再尝试（' + kindName(kind) + '）');
+      break;
+    }
     try {
       const r = await rescueOne(kind, text, steps[i]);
       const p = (r || []).filter(function (x) { return kindOf(x) === kind; })[0];
@@ -3260,16 +3267,23 @@ async function autoRescueMissing(transcript, data) {
     const k = missing[i];
     const seg = extractKindSegment(transcript, k);
     if (!seg) { stillMissing.push(k); continue; }
-    setRunLabel('' + kindName(k) + '没解析出来，正在单独补解析…');
+    /* 2026-11-30：写作题给一份时间预算。整段一次要齐 6 个字段（原文 / 要求 / 要点 / 框架 / 范文 / 好词好句）
+       几乎必然超时被截断 —— 实测整卷就卡在「读后续写正在单独补解析」上白等 5 分钟。
+       所以写作类跳过整段那一次（几乎必失败又最耗时），直接进三步法；三步共用这份预算，超了立刻收摊。 */
+    const rescueT0 = Date.now();
+    const WRITE_BUDGET_MS = 150000;
+    const isW = isWriteKind(k);
+    setRunLabel('' + kindName(k) + (isW ? '内容较多，正在分三步解析（原文 → 骨架 → 范文）…'
+      : '没解析出来，正在单独补解析…'));
     let got = [];
     try {
-      got = await rescueOne(k, seg);
+      got = isW ? [] : await rescueOne(k, seg);
       /* 写作题补回来还是「空壳」（只给了好词好句、没有要求和范文）→ 换两步法：
          先单独要骨架（要求 / 要点 / 框架 / 脉络 / 原文），再单独要范文和好词好句，
          代码里合并。一次要 6 个字段模型给不全，拆开就稳了。 */
       if (isWriteKind(k) && (!got.length || hasThinWrite(got))) {
         setRunLabel('' + kindName(k) + '内容不全，正在分三步重做（原文 → 骨架 → 范文）…');
-        const three = await parseWriteInParts(k, seg);
+        const three = await parseWriteInParts(k, seg, rescueT0 + WRITE_BUDGET_MS);
         /* 谁完整度高用谁：三步法也可能只补回一半，但那一半比上一版多 */
         if (three.length) got = [betterWrite(got[0], three[0])];
       }
