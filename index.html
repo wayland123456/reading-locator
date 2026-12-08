@@ -13,7 +13,7 @@
    版本号由 publish.js 自动维护（内容 hash），不要手改。
    本地双击 file:// 打开时取不到 version.txt，会静默跳过，不影响使用。 */
 (function () {
-  var APP_VER = '7aea8be1d6';
+  var APP_VER = 'fa548cd997';
   try {
     var x = new XMLHttpRequest();
     x.open('GET', './version.txt?t=' + Date.now(), true);
@@ -8991,6 +8991,8 @@ const AUD = {
   units: [], mode: '', wantN: 0,
   scriptUnits: [], scriptName: '', chCut: [],
   name: '', paperName: '', cloud: null,
+  cloudStale: false,          /* 课件里存的切分是老版本的 → 音频到位后重切 */
+  splitManual: false,         /* 老师手动精修过切分 → 升级算法时不覆盖 */
   drag: -1, tipT: 0, zoom: 1
 };
 
@@ -9084,6 +9086,11 @@ function lsApplyCloud() {
   AUD.segs = c.segs.map(function (o) {
     return { start: o.s, end: o.e, unit: (o.u >= 0 ? AUD.units[o.u] : null) };
   });
+  /* ⚠ 2026-12-08：课件里存的是老算法切的方案（尾段没参与判定 → 少一段）。
+     版本对不上就别直接套用，标记成「待重切」，等音频到位后按新算法重来。
+     老师手动精修过的（挪过边界、删过段）例外 —— 那是人家亲手调的，别盖掉。 */
+  AUD.cloudStale = (c.sv || 0) < LS_SPLIT_VER && !c.manual;
+  AUD.splitManual = !!c.manual;
   if (!AUD.dur && c.dur) AUD.dur = c.dur;
   AUD.audioCloud = c.audio || null;   /* 课件里记的云端音频（教室那台就靠它自动取） */
   AUD.mode = 'cloud';
@@ -9101,6 +9108,10 @@ function lsCloudPayload() {
     paper: AUD.paperName || '',
     dur: AUD.dur ? +AUD.dur.toFixed(3) : 0,
     mode: AUD.mode,
+    /* 切分算法版本：老版本存的切分方案（少切一段那种）会被自动重切 */
+    sv: LS_SPLIT_VER,
+    /* 老师手动精修过 → 升级算法时保留这份，不重切 */
+    manual: !!AUD.splitManual,
     /* 音频在云端的坐标（没有就是没传过）—— 教室那台电脑靠它自动下载 */
     audio: AUD.audioCloud || null,
     segs: AUD.segs.map(function (s) {
@@ -9488,9 +9499,11 @@ async function lsLoadAudio(file) {
     $('#lsTot').textContent = lsFmt(AUD.dur);
 
     /* 课件里存过切分方案，而且这次选的音频就是同一个（时长差 ≤3 秒）
-       → 直接套用，不重跑算法：教室换台电脑也能秒开 */
+       → 直接套用，不重跑算法：教室换台电脑也能秒开。
+       ⚠ 但如果课件存的是老算法切的（尾段漏判 → 少一段），套用等于把错方案继续用下去，
+         所以版本对不上时不套用，改用新算法重切。 */
     const cd = AUD.cloud && AUD.cloud.segs;
-    const sameFile = cd && AUD.segs.length === AUD.cloud.segs.length
+    const sameFile = cd && !AUD.cloudStale && AUD.segs.length === AUD.cloud.segs.length
       && Math.abs((AUD.cloud.dur || 0) - AUD.dur) <= 3;
     if (sameFile) {
       AUD.mode = 'cloud';
@@ -9505,8 +9518,13 @@ async function lsLoadAudio(file) {
     const note = AUD.mode === 'stamp'
       ? '已按试卷里的时间戳切分（最准）'
       : (AUD.mode === 'chime' ? '已按播音提示音「噔」切分（最准）' : '已按停顿自动切分');
-    const warn = cd ? '　⚠ 这次选的音频和课件里存的不是同一个（时长差了 '
+    let warn = cd ? '　⚠ 这次选的音频和课件里存的不是同一个（时长差了 '
       + Math.round(Math.abs((AUD.cloud.dur || 0) - AUD.dur)) + ' 秒），已重新切分' : '';
+    if (AUD.cloudStale) {
+      warn = '　⚠ 课件里存的是旧版切分（' + (cd ? cd.length : 0) + ' 段，少了最后一段），已按新版算法重切成 '
+        + AUD.segs.length + ' 段　→ 记得再「存课件」一次，把新切分存上去';
+      AUD.cloudStale = false;
+    }
     lsMsg('音频 ' + lsFmt(AUD.dur) + '　' + note + '　共 ' + AUD.segs.length + ' 段，点上面的 TEXT1 开始听' + warn);
   } catch (e) {
     lsMsg('音频解码失败：' + ((e && e.message) || e) + '　（试试 mp3 / wav / m4a）');
@@ -9695,6 +9713,12 @@ function lsSegsFromAnchors(anch, T) {
 const LS_CH = { lead: 0.55, ton: 0.45, dbUp: 10, noteMin: 0.25, noteMax: 1.6,
   stab: 0.10, gap: 1.2, rep: 3, repTol: 0.15, pairGap: 42 };
 
+/* 切分算法版本号：切分逻辑一改就 +1。
+   课件里存的切分方案带着当时的版本号；打开课件时版本对不上，
+   说明那份切分是老算法切出来的（比如少切了最后一段），
+   音频到位后自动重切，别让旧的错方案一直盖着新的。 */
+const LS_SPLIT_VER = 2;
+
 /* 迭代版 radix-2 FFT（原地） */
 function lsFFT(re, im) {
   const n = re.length;
@@ -9838,7 +9862,6 @@ function lsChimeBounds(chs, N) {
 
   /* 材料段太少 → 这份录音不是「读两遍」结构，交回旧逻辑兜底 */
   if (mat.length < Math.max(2, want - 1)) return lsChimeBoundsOld(arr, want);
-
   /* 骨架＝材料段的起点；每段再往前吸收紧邻的那一声
      （就是「听第 N 段材料，回答第 N 至 N 题」前面那声提示音，放在段首最自然）。
      往前若是连着两声以上不成篇的，多半是第二节那段中文说明被切碎了，整串都不要。 */
@@ -9860,6 +9883,19 @@ function lsChimeBounds(chs, N) {
     }
     if (bi < 0) break;
     keep.splice(bi + 1, 1);
+  }
+
+  /* ⚠ 2026-12-08 补：尾段（最后一响提示音 → 音频结尾）也要算一段材料。
+     前面只查「相邻两响之间」，可最后一段材料后面没有下一响提示音了 ——
+     稽阳联考卷 10 段就只切出 9 段，TEXT10 整个并进 TEXT9 尾巴里了。
+     尾段的正文常被截断（第二遍只读了一半，长度和第一遍对不上），
+     所以不能用「两遍长度相近」来判，只要有一块够长的正文就算一段。
+     门槛 20 秒：考试录音的正文最短也有 40 秒，片尾那句「听力到此结束」只有 3~7 秒。 */
+  if (keep.length < want && list.length > 0 && AUD.dur > list[list.length - 1] + 8) {
+    const tail = lsChimeBlocks(list[list.length - 1], AUD.dur).filter(function (d) { return d >= 6; });
+    let mx = 0;
+    tail.forEach(function (d) { if (d > mx) mx = d; });
+    if (mx >= 20) keep.push(list.length - 1);
   }
 
   /* 两段之间如果夹着一整块「不成篇」的内容（第二节那句中文说明就是），
@@ -10101,6 +10137,7 @@ function lsMergeShort() {
   if (!n) { lsMsg('没有需要合并的小段'); return; }
   AUD.segs = keep;
   AUD.cur = -1; AUD.sel = -1;
+  lsMarkManual();
   lsPair(); lsRenderList(); lsDrawBase(); lsPaintPaper();
   lsMsg('已合并 ' + n + ' 个小段，现在共 ' + keep.length + ' 段');
 }
@@ -10125,10 +10162,14 @@ function lsSegClamp(s) {
 function lsSegRefresh() {
   lsPair(); lsRenderList(); lsDrawBase(); lsPaintPaper(); lsClock(); lsDrawTop();
 }
+/* 老师手动精修过（挪边界 / 删段 / 切段 / 并段）→ 记一笔。
+   以后课件升级了切分算法，也不拿机器切的结果去盖掉老师亲手调好的方案。 */
+function lsMarkManual() { AUD.splitManual = true; }
 function lsNudge(which, d) {
   const s = lsFixSeg(); if (!s) return;
   if (which === 's') s.start += d; else s.end += d;
   lsSegClamp(s);
+  lsMarkManual();
   lsSegRefresh();
   lsMsg('本段已改成 ' + lsFmt(s.start) + ' → ' + lsFmt(s.end) + '（' + (s.end - s.start).toFixed(1) + ' 秒）');
 }
@@ -10136,6 +10177,7 @@ function lsSetEdge(which) {
   const s = lsFixSeg(); if (!s) return;
   if (which === 's') s.start = AUD.now; else s.end = AUD.now;
   lsSegClamp(s);
+  lsMarkManual();
   lsSegRefresh();
   lsMsg('已把播放位置 ' + lsFmt(AUD.now) + ' 设为本段' + (which === 's' ? '起点' : '终点'));
 }
@@ -10147,6 +10189,7 @@ function lsDelSeg() {
   AUD.segs.splice(i, 1);
   AUD.cur = -1;
   AUD.sel = Math.min(i, AUD.segs.length - 1);
+  lsMarkManual();
   lsSegRefresh();
   lsMsg('删掉了一段，现在共 ' + AUD.segs.length + ' 段');
 }
@@ -10160,6 +10203,7 @@ function lsSplitSeg() {
   }
   AUD.segs.splice(i, 1, { start: s.start, end: t }, { start: t, end: s.end });
   AUD.sel = i + 1;
+  lsMarkManual();
   lsSegRefresh();
   lsMsg('切开了，现在共 ' + AUD.segs.length + ' 段');
 }
@@ -11302,6 +11346,9 @@ function lsBind() {
   const redo = function () {
     if (!AUD.env) return;
     lsDetect(); lsAutoSplit(); lsRenderList(); lsDrawBase();
+    /* 重切后这份方案是机器生成的，不再算「老师手工精修」——
+       否则存课件会带上 manual:true，以后升级算法也不重切。 */
+    AUD.splitManual = false;
     lsMsg('已按新参数重新切分，共 ' + AUD.segs.length + ' 段');
   };
   $('#lsGap').onchange = redo;
