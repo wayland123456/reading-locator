@@ -2351,6 +2351,7 @@ const PARSE_PROMPT = [
 '   ③ 加长的正确做法：给要点补细节（时间地点、具体动作、感受描写）、加衔接与过渡句、补一句深化主题的收尾；**不许灌水凑数**（不许重复同义句、不许堆无意义形容词、不许把一句话拆成三句）。',
 '   ④ **输出前必须自己数一遍词数**：应用文 <90 词、续写 <160 词，立刻改写加长再输出 —— 不要输出不达标的范文指望程序替你兜。',
 '   ⑤ 反例警示：写完「Dear Alex, It is my great honor to welcome you…We wish you a pleasant stay. Yours, Li Hua」这类只有 70～80 词的三段式，**是不合格的**——要点没铺开、细节太少。合格版必须把每个要点都写成一到两句、并补足细节与衔接。',
+'11b. **所有英文输出（范文、句式例句、expressions 例句）词汇只用高中 3500 词范围**：不写超纲词、生僻形容词和生造搭配 —— uncontrollably 换成 hard / without control，profound、utter、despise、anguish、melancholy、exquisite 这类一律不用；句子宁短不长，宁可朴素也不炫词。',
 '12. 写作题的 task 必须逐字来自转录文本，不要自己编造题目要求；points 写 3～5 条审题要点（体裁格式、人称、时态、要点覆盖等）。',
 '12a. **应用文的 outline 固定三段式，只写 3 条**（平时训练的讲评标准，不许两段也不许四段）：',
 '    第一段 问候/自我介绍 + 开门见山说明写信目的；第二段 主体，分 2～3 点把题面要求的要点全部覆盖；',
@@ -2362,15 +2363,24 @@ const PARSE_PROMPT = [
 '     plan 写 3 条「30 秒动笔前规划」：①先定结果 —— 结尾一定要落在和好 / 解决 / 成长上；',
 '     ②再排节奏 —— 两段各安排一次「卡住」和一次「行动」；③不加新人物、不加原文没提过的情节。',
 '   · tenSents：固定 10 句（十句五定法），**每句的功能由位置写死，不许随故事改**：',
-'     句 1（定句）衔接提示句 · 写角色情感；句 2（不定）说清「要做啥 + 遇啥坎」；',
-'     句 3（不定）障碍 1 · 心理/动作描写；句 4（不定）行动 1 · 初步行动；'
-    + '句 5（定句）**段间钩子** —— 不是简单地说一句「后来」过渡，而是把第二段段首句那个「待办」的起因点出来（见 13a）；',
+'     句 1（定句）醒悟 / 衔接句 · 写角色情感；句 2（不定）说清「要做啥 + 遇啥坎」；',
+'     句 3（不定）障碍 1 · 心理/动作描写；句 4（不定）行动 1 · 初步行动；',
+'     句 5（定句）**段间钩子** —— 不是简单地说一句「后来」过渡，而是把第二段段首句那个「待办」的起因点出来（见 13a）；',
 '     句 6（定句）衔接提示句 · 写角色心理；句 7（不定）障碍 2 · 小波折 + 他人反应；',
 '     句 8（不定）行动 2 · 方法展开；句 9（定句）紧贴原文交代结局；句 10（定句）点睛升华主题。',
-'     **句式也按位置分配、不重复不堆砌**：句 1 / 9 / 10 用固定衔接句式（如 To his delight, … / From then on, … / It was then that I realized…），',
-'     句 2 非谓语动词（Having done…, sb did…）、句 3 with 复合结构、句 4 倒装句、句 5 从句、',
-'     句 6 无灵主语（A wave of + 情绪名词 + swept over sb）、句 7 倒装句、句 8 强调句（It was … that …）。',
-'     每句都要给 content（这句在这个故事里具体写什么，中文）和 pattern（句式公式），tip 给学生一句可操作的提醒。',
+'     **句式同样一位一句、十句十种，同一种只准出现一次（十句五定法的硬规矩，撞车＝不合格，必须换）**：',
+'     句 1 醒悟句（It dawned on me that … / It struck me that …）；句 2 非谓语作状语（Having done / Filled with …, sb did …）；',
+'     句 3 with 复合结构（With my heart beating wildly, …）—— **with 结构全套只准出现在这一句**；',
+'     句 4 Only then / Only when 倒装（Only then did I …）；句 5 定语从句或状语从句（…, who …, … / As soon as …, …）；',
+'     句 6 无灵主语（A wave of … washed over me / A mixture of … and … seized me）；',
+'     句 7 Hardly … when 倒装（Hardly had I … when …）—— 引导词必须和句 4 不同，不许两处都写成同一种倒装；',
+'     句 8 强调句（It was … that … / It was not until … that …）；句 9 结局句（It was not long before … / Before long, …）；',
+'     句 10 升华句（What I learned that day was that … / Never had I understood … so clearly）。',
+'     **词汇只用高中 3500 词范围**：不写超纲词、生僻形容词和生造搭配 ——',
+'     uncontrollably 换成 hard / without control，profound、utter、despise、anguish、melancholy 这类一律不用；',
+'     pattern 就给这一句在本故事里的完整英文例句，8～22 词、能直接背能用；',
+'     tip 用中文点明「什么句式 + 为什么这里用」，不许把例句再抄一遍。',
+'     每句都要给 content（这句在这个故事里具体写什么，中文）和 pattern（英文例句），tip 给学生一句可操作的提醒。',
 CONT_BRIDGE_RULE,
 '14. **应用文必须给 analysis（内容 / 结构 / 语言三维度试题分析）**，每个维度 2～4 条：',
 '   · content（内容）：题面要求覆盖哪些要点、哪条最容易漏、哪些信息是多余的不能写；',
@@ -3111,8 +3121,10 @@ function rescuePrompt(kind, seg) {
             ? '这段内容**只有读后续写**（一段没写完的故事原文 + 两段续写开头句）。'
               + '**kind 必须是 "continuation"，label 用「读后续写」，questions 必须是空数组 []** —— 续写没有小题、没有选项。'
               + '内容按上面「写作类」的字段要求填：task（写作要求）/ plotLine（情节脉络：summary / conflict / arc / openers / plan 三条规划）/ '
-              + '**tenSents（十句五定：句 1/5/6/9/10 定句 —— 衔接写情感 / 过渡 / 衔接写心理 / 紧贴原文交代结局 / 点睛升华；'
-              + '句 2/3/4/7/8 不定句 —— 做啥遇坎 / 障碍1 / 行动1 / 障碍2 / 行动2；句式按位置分配）** / '
+              + '**tenSents（十句五定：句 1/5/6/9/10 定句 —— 醒悟写情感 / 段间过渡 / 写心理 / 交代结局 / 点睛升华；'
+              + '句 2/3/4/7/8 不定句 —— 做啥遇坎 / 障碍1 / 行动1 / 障碍2 / 行动2；句式一位一句、十句十种不重复：'
+              + '醒悟句 / 非谓语 / with 复合结构 / Only then 倒装 / 从句 / 无灵主语 / Hardly 倒装 / 强调句 / 结局句 / 升华句；'
+              + '词汇只用高中 3500 词）** / '
               + 'outline / sample（续写范例**两段合计 165～185 词，写不足 160 词会被扣分**，英文配中文翻译）/ expressions（高分句式与短语，**每条都要带 kind（phrase / newmeaning）和 ex 例句 + exZh 翻译**）；'
               + 'paragraphs 放故事原文（逐段，配中文翻译）。'
             : '这段内容**只有「' + name + '」这一种题型**，kind 必须是 "' + kind + '"。'))));
@@ -3140,7 +3152,7 @@ const WRITE_STEP_A = '\n\n【本次特别要求 · 只做第一步】这一段�
   + '**应用文 outline（固定三段式：①问候+写信目的 ②主体分点覆盖要点 ③期待回复/祝福）'
   + '和 analysis（内容 / 结构 / 语言 三维度分析，每维 2～4 条）**；'
   + '读后续写再给 plotLine（含 plan 三条 30 秒规划：先定结果 / 再排节奏 / 不加新人物）、'
-  + '**tenSents（十句五定：句 1/5/6/9/10 定句，功能由位置写死；句式按位置分配）**'
+  + '**tenSents（十句五定：句 1/5/6/9/10 定句，功能由位置写死；句式一位一句、十句十种不重复，词汇只用高中 3500 词）**'
   + '和 paragraphs（故事原文逐段 + 中文翻译）。'
   + '**这一次不要写范文 —— sample 必须是空数组 []，expressions 也给空数组 []。**'
   + 'kind / label / questions 照常（写作题 questions 必须是空数组 []）。';
@@ -3664,8 +3676,10 @@ const CHUNK_KIND_HINT = {
     + '**kind 必须是 "continuation"，label 用「读后续写」，questions 必须是空数组 []**。'
     + '内容必须填满这几个字段：paragraphs（故事原文，逐段，配中文翻译）、task（写作要求，卷面原样）、'
     + 'plotLine（情节脉络：summary 原文脉络逐条 / conflict 矛盾点 / arc 情节线 / openers 两段段首句 / **bridge 段间衔接** / plan 30 秒规划 3 条）、'
-    + '**tenSents（十句五定：句 1/5/6/9/10 是定句，功能由位置写死 —— 句 1 衔接写情感、句 5 过渡、句 6 衔接写心理、'
-    + '句 9 紧贴原文交代结局、句 10 点睛升华；句 2/3/4/7/8 不定句负责做啥遇坎 / 障碍 / 行动；句式按位置分配）**、'
+    + '**tenSents（十句五定：句 1/5/6/9/10 是定句，功能由位置写死 —— 句 1 醒悟写情感、句 5 段间过渡、句 6 写心理、'
+    + '句 9 紧贴原文交代结局、句 10 点睛升华；句 2/3/4/7/8 不定句负责做啥遇坎 / 障碍 / 行动；'
+    + '句式一位一句、十句十种不重复（醒悟句 / 非谓语 / with 复合结构 / Only then 倒装 / 从句 / 无灵主语 / Hardly 倒装 / 强调句 / 结局句 / 升华句），'
+    + '词汇只用高中 3500 词）**、'
     + 'outline（两段各写什么）、sample（续写范例，两段共约 10 句，**两段合计必须 165～185 词 —— 写 150 词左右或更少算不合格，会被扣分，必须写足**，英文 + 中文翻译）、expressions（高分句式，3～6 条，**每条必须带 kind（phrase / newmeaning）+ ex 例句 + exZh 翻译**）。'
     + '**task、sample、tenSents 一个都不能少。**'
     + CONT_HOOK_SHORT
@@ -4351,7 +4365,8 @@ const WRITE_RETRY_NOTE = '\n\n【本次特别要求 · 上一遍不合格】上�
   + '必须包含：task（写作要求，逐字照抄卷面，不许空着、不许只写一句概括）、'
   + 'sample（参考范文，**应用文按三段式写足**，英文正文 + 逐段中文翻译，**正文 95～110 词，写不足 90 词会被扣分**）、'  + 'outline（应用文固定三段式：①问候+目的 ②主体分点 ③期待回复）、'
   + 'analysis（应用文：内容 / 结构 / 语言 三维度分析）。'
-  + '读后续写还必须给 plotLine（含 plan 三条规划）和 tenSents（十句五定，句 1/5/6/9/10 是定句）'
+  + '读后续写还必须给 plotLine（含 plan 三条规划）和 tenSents（十句五定，句 1/5/6/9/10 是定句，'
+  + '句式一位一句、十句十种不重复，例句词汇只用高中 3500 词）'
   + '和 paragraphs（故事原文逐段 + 中文翻译）。'
   + 'expressions（好词好句）只是附加项，**不能拿它顶替 task 和 sample**。'
   + '\nkind / label / questions 仍按上面的要求：写作题 questions 必须是空数组 []。';
@@ -4387,6 +4402,7 @@ async function parseInChunks(transcript) {
     const one2 = await autoRescueMissing(chunks[0].text, one);
     /* 范文词数不达标的重写一遍 */
     await rescueShortSamples(one2, chunks[0].text);
+    await rescueTenSents(one2, chunks[0].text);
     return one2;
   }
   console.log('[分批解析] 共 ' + chunks.length + ' 块（并发 ' + PARSE_CONC + '）：'
@@ -4490,6 +4506,7 @@ async function parseInChunks(transcript) {
   const data2 = await autoRescueMissing(transcript, merged);
   /* 最后一道：范文词数不达标的重写一遍（应用文<90 / 续写<160） */
   await rescueShortSamples(data2, transcript);
+  await rescueTenSents(data2, transcript);
   /* 最后一道闸：题号归位（校本小练的号段常和空号对不上，见 alignQuestionNos） */
   alignQuestionNos(data2.passages);
   if (!data2.__missing || !data2.__missing.length) {
@@ -4550,6 +4567,103 @@ async function rescueShortSamples(data, transcript) {
     const fin = sampleWordCount(p);
     console.log('[范文词数] ' + kindName(kind) + ' 最终 ' + fin + ' 词'
       + (sampleTooShort(p) ? '（仍未达标）' : '（达标 ✓）'));
+  }
+}
+
+/* =========================================================
+   2026-12-09：十句五定「句式撞车」检测与自动重写
+   老师反馈：句 1 和句 3 都写成了 with 复合结构，十句变九种句式；
+   而他给的十句五定速查表里十句是十种句式，一句一种 —— 撞车就是不合格。
+   做法：按句式指纹给每句 pattern 归类，同一种出现两次即判撞车；
+   撞车就带着「谁和谁撞了、该换成哪种」重写一次，新的重复更少才替换。
+   ========================================================= */
+function tenPatKey1(s) {
+  if (!s) return '';
+  if (/^with\b/i.test(s)) return 'with 复合结构';
+  if (/^only\b/i.test(s)) return 'Only then 倒装';
+  if (/^(hardly|no\s+sooner|scarcely)\b/i.test(s)) return 'Hardly 倒装';
+  if (/^it\s+(dawned|struck|occurred|hit)\b/i.test(s)) return '醒悟句';
+  if (/^it\s+was\s*not\s+long\s+before\b/i.test(s)) return '结局句';
+  if (/^it\s+wasn[\u2019\u0027]?t\s+long\s+before\b/i.test(s)) return '结局句';
+  if (/^before\s+long\b/i.test(s) || /^from\s+then\s+on\b/i.test(s)) return '结局句';
+  if (/^what\s+i\s+(learned|learnt|realised|realized)\b/i.test(s)) return '升华句';
+  if (/^never\s+had\s+i\b/i.test(s)) return '升华句';
+  if (/^a\s+(wave|mixture|flood|surge|rush|sense|feeling|storm)\b/i.test(s)) return '无灵主语';
+  if (/^it\s+(was|is)\b/i.test(s) && /\bthat\b/i.test(s)) return '强调句';
+  if (/^(having|doing|done|filled|determined|seeing|hearing|realizing|realising|not\s+knowing|without\s+saying|overwhelmed|caught|tired|worried)\b/i.test(s)) return '非谓语';
+  if (/^(as\s+soon\s+as|when|after|before|while|once|though|although|even\s+though)\b/i.test(s)) return '从句';
+  if (/\b(who|which)\b/i.test(s)) return '从句';
+  return '';
+}
+/* pattern 有时写成「with 复合结构：With my heart …」，先认出中文标签再归类 */
+function tenPatKey(pat) {
+  const raw = String(pat || '').trim();
+  if (!raw) return '';
+  let k = tenPatKey1(raw);
+  if (k) return k;
+  const m = raw.match(/^.{1,18}?[：:]\s*([A-Za-z].*)$/);
+  if (m) k = tenPatKey1(m[1].trim());
+  return k || '';
+}
+function tenSentsIssues(ts) {
+  const seen = {};
+  const dup = [];
+  (ts || []).forEach(function (s, i) {
+    const k = tenPatKey(s && s.pattern);
+    if (!k) return;
+    const no = (s && s.no) || (i + 1);
+    if (seen[k]) dup.push({ no: no, key: k, first: seen[k] });
+    else seen[k] = no;
+  });
+  return dup;
+}
+function tenSentsRescueNote(dup) {
+  const who = dup.map(function (d) {
+    return '句 ' + d.first + ' 和句 ' + d.no + ' 都是「' + d.key + '」';
+  }).join('；');
+  return '\n\n【本次特别要求 · 十句五定句式撞车】上一遍 tenSents 里，' + who
+    + '，同一种句式用了两次，这是不合格的。请整段重做 tenSents（10 句一句不少），'
+    + '十句按下面序列一位一句、一种只准出现一次：'
+    + '句 1 醒悟句（It dawned on me that …）；句 2 非谓语作状语；句 3 with 复合结构；'
+    + '句 4 Only then 倒装；句 5 从句；句 6 无灵主语；句 7 Hardly … when 倒装；句 8 强调句；'
+    + '句 9 结局句（It was not long before …）；句 10 升华句（What I learned that day was that …）。'
+    + '每句都给 content（中文）和 pattern（本故事的英文例句，8～22 词），tip 用中文说明这是什么句式、这里为什么用。'
+    + '例句词汇只用高中 3500 词，uncontrollably、profound、utter、despise、anguish、melancholy 这类超纲词不许出现。'
+    + '其他字段可以照旧给，也可以只给 tenSents。';
+}
+async function rescueTenSents(data, transcript) {
+  const conts = (data.passages || []).filter(function (p) { return kindOf(p) === 'continuation'; });
+  for (let i = 0; i < conts.length; i++) {
+    const p = conts[i];
+    const ts = p.tenSents || [];
+    if (ts.length < 6) continue;
+    const dup = tenSentsIssues(ts);
+    if (!dup.length) continue;
+    console.warn('[十句五定] 句式撞车：' + dup.map(function (d) {
+      return '句 ' + d.first + ' 与句 ' + d.no + ' 都是 ' + d.key;
+    }).join('；') + '，正在重写');
+    const seg = extractKindSegment(transcript, 'continuation');
+    if (!seg) continue;
+    setRunLabel('十句五定里句式重复了，正在换句式重写…');
+    try {
+      const got = await rescueOne('continuation', seg, tenSentsRescueNote(dup));
+      const fresh = (got || []).filter(function (q) { return kindOf(q) === 'continuation'; })[0] || pickWrite(got);
+      const nt = (fresh && fresh.tenSents) || [];
+      const ok = nt.filter(function (s) { return s && s.content && s.pattern; }).length;
+      if (ok < 8) {
+        console.warn('[十句五定] 重写结果不完整（有效 ' + ok + ' 句），保留原有');
+        continue;
+      }
+      const ndup = tenSentsIssues(nt);
+      if (ndup.length < dup.length) {
+        p.tenSents = nt;
+        console.log('[十句五定] 重写完成：句式重复 ' + dup.length + ' 处 → ' + ndup.length + ' 处');
+      } else {
+        console.warn('[十句五定] 重写后仍重复 ' + ndup.length + ' 处，保留原有');
+      }
+    } catch (e) {
+      console.warn('[十句五定] 重写失败：' + e.message);
+    }
   }
 }
 
