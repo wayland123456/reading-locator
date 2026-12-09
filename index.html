@@ -932,6 +932,9 @@ body.ls-open .pen-bar{display:none}
 .wten-row:not(.fixed) .wten-role{color:var(--text-2,#4d5c6d)}
 .wten-c{font-size:.87rem;line-height:1.65}
 .wten-pat{margin-top:3px;font-size:.78rem;color:var(--brand-d,#4f46e5)}
+.wten-en{margin-top:5px;padding:6px 10px;border-left:3px solid var(--brand,#6366f1);border-radius:0 8px 8px 0;background:#fff;font-family:Georgia,'Times New Roman',serif;font-size:.9rem;line-height:1.72;color:var(--text,#1f2937)}
+.wten-row:not(.fixed) .wten-en{border-left-color:#cbd5e1}
+.wten-zh{margin-top:3px;font-size:.78rem;color:var(--text-2,#4d5c6d);line-height:1.6}
 .wten-tip{margin-top:2px;font-size:.76rem;color:var(--text-3,#8a94a6)}
 /* =========================================================
    听力模块 🎧（2026-09-30 新增）
@@ -2313,7 +2316,7 @@ const PARSE_PROMPT = [
 '      "outline": ["【写作题专用】段落框架，每段一条，如「第一段：开门见山说明写信目的，一句话点到活动时间地点」"],',
 '      "analysis": {"content": ["【应用文专用】内容维度：题面要求写哪些要点、哪条最容易漏、哪些是多余信息不能写"], "structure": ["【应用文专用】结构维度：三段式各段功能与衔接手段"], "language": ["【应用文专用】语言维度：人称时态、能提分的高级句式"]},',
 '      "plotLine": {"summary": ["【读后续写专用】原文第 1 段大意（中文一句）", "第 2 段大意"], "conflict": "矛盾点在第几段、是什么", "arc": "用一句话把开端→发展→高潮→结局串起来", "openers": ["卷面给的第一段开头句", "卷面给的第二段开头句"], "bridge": "【读后续写专用】段间衔接：第二段段首句预设了什么前提、它第一句要去做什么（待办），第一段最后一句要怎么把这个待办的起因抛出来", "plan": ["30 秒规划 1", "规划 2", "规划 3"]},',
-'      "tenSents": [{"no": 1, "fixed": true, "role": "醒悟", "content": "这一句写什么（中文）", "pattern": "句式公式", "tip": "给学生的一句提示"}],',
+'      "tenSents": [{"no": 1, "fixed": true, "role": "醒悟", "content": "这一句写什么（中文）", "en": "成品英文句（直接进作文）", "zh": "这一句的中文翻译", "pattern": "句式公式（带 [ ] 占位）", "tip": "给学生的一句提示"}],',
 '      "sample": [',
 '        {"en": "参考范文第 1 段英文", "zh": "该段中文翻译"}',
 '      ],',
@@ -2362,25 +2365,24 @@ const PARSE_PROMPT = [
 '     **bridge 写段间衔接**：第二段段首句预设了什么前提、它第一句要去做什么（待办），第一段最后一句怎么把这个待办的起因抛出来；',
 '     plan 写 3 条「30 秒动笔前规划」：①先定结果 —— 结尾一定要落在和好 / 解决 / 成长上；',
 '     ②再排节奏 —— 两段各安排一次「卡住」和一次「行动」；③不加新人物、不加原文没提过的情节。',
-'   · tenSents：固定 10 句（十句五定法），**每句的功能由位置写死，不许随故事改**：',
-'     句 1（定句）醒悟 / 衔接句 · 写角色情感；句 2（不定）说清「要做啥 + 遇啥坎」；',
-'     句 3（不定）障碍 1 · 心理/动作描写；句 4（不定）行动 1 · 初步行动；',
-'     句 5（定句）**段间钩子** —— 不是简单地说一句「后来」过渡，而是把第二段段首句那个「待办」的起因点出来（见 13a）；',
-'     句 6（定句）衔接提示句 · 写角色心理；句 7（不定）障碍 2 · 小波折 + 他人反应；',
-'     句 8（不定）行动 2 · 方法展开；句 9（定句）紧贴原文交代结局；句 10（定句）点睛升华主题。',
-'     **句式同样一位一句、十句十种，同一种只准出现一次（十句五定法的硬规矩，撞车＝不合格，必须换）**：',
-'     句 1 醒悟句（It dawned on me that … / It struck me that …）；句 2 非谓语作状语（Having done / Filled with …, sb did …）；',
-'     句 3 with 复合结构（With my heart beating wildly, …）—— **with 结构全套只准出现在这一句**；',
-'     句 4 Only then / Only when 倒装（Only then did I …）；句 5 定语从句或状语从句（…, who …, … / As soon as …, …）；',
-'     句 6 无灵主语（A wave of … washed over me / A mixture of … and … seized me）；',
-'     句 7 Hardly … when 倒装（Hardly had I … when …）—— 引导词必须和句 4 不同，不许两处都写成同一种倒装；',
-'     句 8 强调句（It was … that … / It was not until … that …）；句 9 结局句（It was not long before … / Before long, …）；',
-'     句 10 升华句（What I learned that day was that … / Never had I understood … so clearly）。',
-'     **词汇只用高中 3500 词范围**：不写超纲词、生僻形容词和生造搭配 ——',
-'     uncontrollably 换成 hard / without control，profound、utter、despise、anguish、melancholy 这类一律不用；',
-'     pattern 就给这一句在本故事里的完整英文例句，8～22 词、能直接背能用；',
-'     tip 用中文点明「什么句式 + 为什么这里用」，不许把例句再抄一遍。',
-'     每句都要给 content（这句在这个故事里具体写什么，中文）和 pattern（英文例句），tip 给学生一句可操作的提醒。',
+'   · tenSents：固定 10 句 = 两段（句 1～5 第一段，句 6～10 第二段），**功能和句式都按位置写死，照《十句五定》的标准来**：',
+'     句 1（定）醒悟句 · 段首句 +「我意识到错在我」：It dawned on me that … / It struck me that … / I came to realize that …；',
+'     句 2（不定）行动目标 · 非谓语：Determined to … / Motivated by … / Eager to …, I finally understood that …；',
+'     句 3（不定）障碍 1 · 心里发慌 · with 复合结构：With my heart pounding wildly and my mind filled with …, I feared that …；',
+'     句 4（不定）行动 1 · 放下骄傲 · 倒装：Only then did I … / Not until that moment did I … / Never had I felt such a strong desire to …；',
+'     句 5（定）实际行动 · 谁帮了我 · 定语从句 / 时间状语从句：Without any delay, I sprang into action, and …, who …, helped me …；',
+'     句 6（定）到门口 · 段首句 + 心里紧张 · 无灵主语：A wave of … washed over me as I stood at his door …；',
+'     句 7（不定）障碍 2 · 对方冷淡 · Hardly 倒装：Hardly had I … when … / No sooner had I … than …；',
+'     句 8（不定）行动 2 · 开口道歉 · 强调句：It was my … that … / It was not until … that …；',
+'     句 9（定）结局 · 和好 + 后续 · 固定句式：It wasn’t long before … / Before long, …；',
+'     句 10（定）升华 · 点出道理 · 固定句式：What I learned that day was that … / What this experience taught me was that …。',
+'     **十句十式、一种只准出现一次**（with 只在句 3，非谓语只在句 2，倒装只句 4 和句 7 且引导词不同）—— 撞车＝不合格。',
+'     **每句必须给四个字段**：content（中文，这句写什么）、**en（成品英文句，直接进作文，不许带 [ ] 占位符）**、',
+'     zh（这句的中文翻译）、pattern（句式公式，带 [ ] 占位，如 It dawned on me that [ ], and a strong sense of [情绪名词] welled up in my heart.）。',
+'     **句 1 和句 6 的 en 必须以卷面段首句开头**（照抄或近义承接），再往下接本句句式 —— 这样十句连起来就是完整两段；',
+'     **十句合计 165～185 词**（每句 12～22 词），**范文就是这十句按序拼接，不许另写别的句子**。',
+'     **词汇只用高中 3500 词**：uncontrollably 换 hard / without control，profound、utter、despise、anguish、melancholy 不用；',
+'     tip 用中文点一句「这句为什么这么写」，不许重复 en。',
 CONT_BRIDGE_RULE,
 '14. **应用文必须给 analysis（内容 / 结构 / 语言三维度试题分析）**，每个维度 2～4 条：',
 '   · content（内容）：题面要求覆盖哪些要点、哪条最容易漏、哪些信息是多余的不能写；',
@@ -3124,7 +3126,7 @@ function rescuePrompt(kind, seg) {
               + '**tenSents（十句五定：句 1/5/6/9/10 定句 —— 醒悟写情感 / 段间过渡 / 写心理 / 交代结局 / 点睛升华；'
               + '句 2/3/4/7/8 不定句 —— 做啥遇坎 / 障碍1 / 行动1 / 障碍2 / 行动2；句式一位一句、十句十种不重复：'
               + '醒悟句 / 非谓语 / with 复合结构 / Only then 倒装 / 从句 / 无灵主语 / Hardly 倒装 / 强调句 / 结局句 / 升华句；'
-              + '词汇只用高中 3500 词）** / '
+              + '每句都给 content + en 成品句 + zh + pattern（带 [ ] 占位），十句按序拼起来就是范文，词汇只用高中 3500 词）** / '
               + 'outline / sample（续写范例**两段合计 165～185 词，写不足 160 词会被扣分**，英文配中文翻译）/ expressions（高分句式与短语，**每条都要带 kind（phrase / newmeaning）和 ex 例句 + exZh 翻译**）；'
               + 'paragraphs 放故事原文（逐段，配中文翻译）。'
             : '这段内容**只有「' + name + '」这一种题型**，kind 必须是 "' + kind + '"。'))));
@@ -3152,7 +3154,7 @@ const WRITE_STEP_A = '\n\n【本次特别要求 · 只做第一步】这一段�
   + '**应用文 outline（固定三段式：①问候+写信目的 ②主体分点覆盖要点 ③期待回复/祝福）'
   + '和 analysis（内容 / 结构 / 语言 三维度分析，每维 2～4 条）**；'
   + '读后续写再给 plotLine（含 plan 三条 30 秒规划：先定结果 / 再排节奏 / 不加新人物）、'
-  + '**tenSents（十句五定：句 1/5/6/9/10 定句，功能由位置写死；句式一位一句、十句十种不重复，词汇只用高中 3500 词）**'
+  + '**tenSents（十句五定：句 1/5/6/9/10 定句，功能由位置写死；句式一位一句、十句十种不重复；每句都给 content + en 成品句 + zh + pattern，十句按序拼起来就是范文，词汇只用高中 3500 词）**'
   + '和 paragraphs（故事原文逐段 + 中文翻译）。'
   + '**这一次不要写范文 —— sample 必须是空数组 []，expressions 也给空数组 []。**'
   + 'kind / label / questions 照常（写作题 questions 必须是空数组 []）。';
@@ -3678,8 +3680,8 @@ const CHUNK_KIND_HINT = {
     + 'plotLine（情节脉络：summary 原文脉络逐条 / conflict 矛盾点 / arc 情节线 / openers 两段段首句 / **bridge 段间衔接** / plan 30 秒规划 3 条）、'
     + '**tenSents（十句五定：句 1/5/6/9/10 是定句，功能由位置写死 —— 句 1 醒悟写情感、句 5 段间过渡、句 6 写心理、'
     + '句 9 紧贴原文交代结局、句 10 点睛升华；句 2/3/4/7/8 不定句负责做啥遇坎 / 障碍 / 行动；'
-    + '句式一位一句、十句十种不重复（醒悟句 / 非谓语 / with 复合结构 / Only then 倒装 / 从句 / 无灵主语 / Hardly 倒装 / 强调句 / 结局句 / 升华句），'
-    + '词汇只用高中 3500 词）**、'
+    + '句式一位一句、十句十种不重复（醒悟句 / 非谓语 / with 复合结构 / Only then 倒装 / 从句 / 无灵主语 / Hardly 倒装 / 强调句 / 结局句 / 升华句）；'
+    + '每句都给 content + en 成品句 + zh + pattern（带 [ ] 占位），十句按序拼起来就是范文，词汇只用高中 3500 词）**、'
     + 'outline（两段各写什么）、sample（续写范例，两段共约 10 句，**两段合计必须 165～185 词 —— 写 150 词左右或更少算不合格，会被扣分，必须写足**，英文 + 中文翻译）、expressions（高分句式，3～6 条，**每条必须带 kind（phrase / newmeaning）+ ex 例句 + exZh 翻译**）。'
     + '**task、sample、tenSents 一个都不能少。**'
     + CONT_HOOK_SHORT
@@ -4366,7 +4368,7 @@ const WRITE_RETRY_NOTE = '\n\n【本次特别要求 · 上一遍不合格】上�
   + 'sample（参考范文，**应用文按三段式写足**，英文正文 + 逐段中文翻译，**正文 95～110 词，写不足 90 词会被扣分**）、'  + 'outline（应用文固定三段式：①问候+目的 ②主体分点 ③期待回复）、'
   + 'analysis（应用文：内容 / 结构 / 语言 三维度分析）。'
   + '读后续写还必须给 plotLine（含 plan 三条规划）和 tenSents（十句五定，句 1/5/6/9/10 是定句，'
-  + '句式一位一句、十句十种不重复，例句词汇只用高中 3500 词）'
+  + '句式一位一句、十句十种不重复；每句都给 content + en 成品句 + zh + pattern（带 [ ] 占位），十句按序拼起来就是范文，词汇只用高中 3500 词）'
   + '和 paragraphs（故事原文逐段 + 中文翻译）。'
   + 'expressions（好词好句）只是附加项，**不能拿它顶替 task 和 sample**。'
   + '\nkind / label / questions 仍按上面的要求：写作题 questions 必须是空数组 []。';
@@ -4526,6 +4528,11 @@ async function rescueShortSamples(data, transcript) {
   const writes = (data.passages || []).filter(function (p) { return isWriteKind(kindOf(p)); });
   for (let i = 0; i < writes.length; i++) {
     const p = writes[i];
+    /* 2026-12-09：续写范文由十句骨架拼成 —— 词数由那十句决定，不再另写一篇来凑字数 */
+    if (kindOf(p) === 'continuation' && composeSample(p.tenSents)) {
+      console.log('[范文词数] 续写范文由十句骨架拼成，跳过补字数');
+      continue;
+    }
     if (!sampleTooShort(p)) continue;
     /* 卷面本来就印了范文（sampleSource=paper）→ 那是原卷内容，词数由卷面决定，
        不是 AI 写的，绝不能替它「补足字数」。只对 AI 自写的范文（ai）做补救。 */
@@ -4617,18 +4624,25 @@ function tenSentsIssues(ts) {
   });
   return dup;
 }
-function tenSentsRescueNote(dup) {
-  const who = dup.map(function (d) {
-    return '句 ' + d.first + ' 和句 ' + d.no + ' 都是「' + d.key + '」';
-  }).join('；');
-  return '\n\n【本次特别要求 · 十句五定句式撞车】上一遍 tenSents 里，' + who
-    + '，同一种句式用了两次，这是不合格的。请整段重做 tenSents（10 句一句不少），'
-    + '十句按下面序列一位一句、一种只准出现一次：'
+function tenSentsWordCount(ts) {
+  const en = (ts || []).map(function (s) { return String((s && s.en) || ''); }).join(' ');
+  const words = en.match(/[A-Za-z][A-Za-z'\-]*/g) || [];
+  return words.length;
+}
+function tenSentsRescueNote(dup, wc) {
+  const why = (dup && dup.length)
+    ? '上一遍 tenSents 里，' + dup.map(function (d) {
+        return '句 ' + d.first + ' 和句 ' + d.no + ' 都是「' + d.key + '」';
+      }).join('；') + '，同一种句式用了两次，这是不合格的。'
+    : '上一遍 tenSents 十句合计只有 ' + wc + ' 个英文单词，太短了 —— 十句就是范文，必须写够 165～185 词。';
+  return '\n\n【本次特别要求 · 十句五定要重做】' + why
+    + '请整段重做 tenSents（10 句一句不少），十句按下面序列一位一句、一种只准出现一次：'
     + '句 1 醒悟句（It dawned on me that …）；句 2 非谓语作状语；句 3 with 复合结构；'
     + '句 4 Only then 倒装；句 5 从句；句 6 无灵主语；句 7 Hardly … when 倒装；句 8 强调句；'
-    + '句 9 结局句（It was not long before …）；句 10 升华句（What I learned that day was that …）。'
-    + '每句都给 content（中文）和 pattern（本故事的英文例句，8～22 词），tip 用中文说明这是什么句式、这里为什么用。'
-    + '例句词汇只用高中 3500 词，uncontrollably、profound、utter、despise、anguish、melancholy 这类超纲词不许出现。'
+    + '句 9 结局句（It wasn’t long before …）；句 10 升华句（What I learned that day was that …）。'
+    + '句 1 和句 6 的 en 必须以卷面段首句开头，十句按序拼起来就是完整两段，合计 165～185 词（每句 12～22 词）。'
+    + '每句都给 content（中文）+ en（成品英文句，直接进作文）+ zh（中文翻译）+ pattern（带 [ ] 的句式公式），tip 说明这是什么句式、这里为什么用。'
+    + '词汇只用高中 3500 词，uncontrollably、profound、utter、despise、anguish、melancholy 这类超纲词不许出现。'
     + '其他字段可以照旧给，也可以只给 tenSents。';
 }
 async function rescueTenSents(data, transcript) {
@@ -4638,15 +4652,20 @@ async function rescueTenSents(data, transcript) {
     const ts = p.tenSents || [];
     if (ts.length < 6) continue;
     const dup = tenSentsIssues(ts);
-    if (!dup.length) continue;
-    console.warn('[十句五定] 句式撞车：' + dup.map(function (d) {
-      return '句 ' + d.first + ' 与句 ' + d.no + ' 都是 ' + d.key;
-    }).join('；') + '，正在重写');
+    const wc = tenSentsWordCount(ts);
+    const short = wc > 0 && wc < 160;      /* 范文由十句拼成，十句太短范文就短 */
+    if (!dup.length && !short) continue;
     const seg = extractKindSegment(transcript, 'continuation');
     if (!seg) continue;
-    setRunLabel('十句五定里句式重复了，正在换句式重写…');
+    if (dup.length) {
+      console.warn('[十句五定] 句式撞车：' + dup.map(function (d) {
+        return '句 ' + d.first + ' 与句 ' + d.no + ' 都是 ' + d.key;
+      }).join('；') + '，正在重写');
+    }
+    if (short) console.warn('[十句五定] 十句合计仅 ' + wc + ' 词（范文由它拼成），正在加长');
+    setRunLabel(dup.length ? '十句五定里句式重复了，正在换句式重写…' : '十句骨架太短，正在重写加长…');
     try {
-      const got = await rescueOne('continuation', seg, tenSentsRescueNote(dup));
+      const got = await rescueOne('continuation', seg, tenSentsRescueNote(dup, wc));
       const fresh = (got || []).filter(function (q) { return kindOf(q) === 'continuation'; })[0] || pickWrite(got);
       const nt = (fresh && fresh.tenSents) || [];
       const ok = nt.filter(function (s) { return s && s.content && s.pattern; }).length;
@@ -4655,11 +4674,13 @@ async function rescueTenSents(data, transcript) {
         continue;
       }
       const ndup = tenSentsIssues(nt);
-      if (ndup.length < dup.length) {
+      const nwc = tenSentsWordCount(nt);
+      const better = (dup.length && ndup.length < dup.length) || (!dup.length && short && nwc > wc);
+      if (better) {
         p.tenSents = nt;
-        console.log('[十句五定] 重写完成：句式重复 ' + dup.length + ' 处 → ' + ndup.length + ' 处');
+        console.log('[十句五定] 重写完成：重复 ' + dup.length + ' → ' + ndup.length + ' 处，词数 ' + wc + ' → ' + nwc);
       } else {
-        console.warn('[十句五定] 重写后仍重复 ' + ndup.length + ' 处，保留原有');
+        console.warn('[十句五定] 重写后没有变好（重复 ' + ndup.length + ' 处，' + nwc + ' 词），保留原有');
       }
     } catch (e) {
       console.warn('[十句五定] 重写失败：' + e.message);
@@ -5326,6 +5347,33 @@ function mergeLoneBlankParas(list) {
   return out;
 }
 
+/* =========================================================
+   2026-12-09：十句骨架 → 范文（老师要求「范文就是右边这十句拼起来的」）
+   以前 sample 是模型另写的一篇，句句都对不上十句骨架，讲评时没法对照。
+   现在只要十句里有成品句 en，就按 1～5 / 6～10 直接拼成两段；
+   句 1、句 6 的 en 已要求自带卷面段首句，拼出来就是完整两段。
+   ========================================================= */
+function composeSample(tenSents) {
+  const list = (tenSents || []).map(function (s, i) {
+    return {
+      no: Number(s && s.no) || (i + 1),
+      en: String((s && s.en) || '').trim(),
+      zh: String((s && s.zh) || '').trim()
+    };
+  }).filter(function (s) { return s.en; });
+  if (list.length < 8) return null;
+  list.sort(function (a, b) { return a.no - b.no; });
+  const seg = function (arr) {
+    if (!arr.length) return null;
+    return {
+      en: arr.map(function (s) { return s.en; }).join(' ').replace(/\s+/g, ' ').trim(),
+      zh: arr.map(function (s) { return s.zh; }).filter(Boolean).join('')
+    };
+  };
+  const out = [seg(list.filter(function (s) { return s.no <= 5; })), seg(list.filter(function (s) { return s.no >= 6; }))].filter(Boolean);
+  return out.length ? out : null;
+}
+
 function normalizePassage(p) {
   const raw = {
     kind: p.kind || '',
@@ -5394,8 +5442,10 @@ function normalizePassage(p) {
     tenSents: (Array.isArray(p.tenSents) ? p.tenSents : []).map((s) => ({        /* 十句骨架（续写） */
       no: s && s.no, fixed: !!(s && s.fixed),
       role: String((s && s.role) || '').trim(), content: String((s && s.content) || '').trim(),
+      /* 2026-12-09：en / zh = 这一句的成品英文与中文；十句按序连起来就是范文（composeSample） */
+      en: String((s && s.en) || '').trim(), zh: String((s && s.zh) || '').trim(),
       pattern: String((s && s.pattern) || '').trim(), tip: String((s && s.tip) || '').trim()
-    })).filter((s) => s.content || s.role || s.pattern),
+    })).filter((s) => s.content || s.role || s.pattern || s.en),
     sample: splitInlineParas((p.sample || []).map((x) => ({         /* 参考范文（逐段 英+中）；段内换行拆成多段 */
       en: String(x.en || '').trim(),
       zh: String(x.zh || '').trim()
@@ -5432,6 +5482,15 @@ function normalizePassage(p) {
     if (/^[A-G][.、．:：\s]/.test(a) && a.length <= 4) { q.answer = a.toUpperCase().charAt(0); return; }
     q.answer = a.length > 1 ? a : a.toUpperCase();
   });
+  /* 2026-12-09：续写范文改由十句骨架拼成 —— 右边哪十句，左边范文就是哪十句；
+     卷面自带范文（paper）不动，避免把官方答案替换掉。 */
+  if (kindOf(raw) === 'continuation' && raw.sampleSource !== 'paper') {
+    const composed = composeSample(raw.tenSents);
+    if (composed) {
+      raw.sample = composed;
+      raw.sampleSource = 'ai';
+    }
+  }
   return raw;
 }
 
@@ -5948,9 +6007,12 @@ function writeLeftHtml(p) {
           + parasHtml(p, null, true);   /* 写作题没有 evidence，不做高亮；段首空两格 */
   }
   if (hasSample) {
-    const tag = p.sampleSource === 'ai'
-      ? '<span class="wsample-tag">AI 范文 · 非官方答案</span>'
-      : (p.sampleSource === 'paper' ? '<span class="wsample-tag paper">卷面参考答案</span>' : '');
+    const composed = (kindOf(p) === 'continuation') ? composeSample(p.tenSents) : null;
+    const tag = composed
+      ? '<span class="wsample-tag">由右边十句拼成</span>'
+      : (p.sampleSource === 'ai'
+        ? '<span class="wsample-tag">AI 范文 · 非官方答案</span>'
+        : (p.sampleSource === 'paper' ? '<span class="wsample-tag paper">卷面参考答案</span>' : ''));
     html += '<div class="wsep">参考范文' + tag + '</div>'
           + parasHtml({ paragraphs: p.sample, questions: [] }, null, true, 'sample');
   }
@@ -5966,6 +6028,25 @@ function writeRightHtml(p) {
   if (p.task) {
     html += '<div class="wbox"><h4>写作要求<span class="k">卷面原样</span></h4>'
           + '<div class="wtask">' + esc(p.task).replace(/\n/g, '<br>') + '</div></div>';
+  }
+  /* 十句骨架（读后续写专用）：5 个定句 + 5 个不定句，每句给成品句 —— 左边范文就是这十句拼成 */
+  if (isCont && p.tenSents && p.tenSents.length) {
+    let th = '<div class="wten">';
+    p.tenSents.forEach((s) => {
+      const fx = !!s.fixed;
+      th += '<div class="wten-row' + (fx ? ' fixed' : '') + '">'
+        + '<div class="wten-no">' + esc(s.no == null ? '' : s.no) + (fx ? '<i>定</i>' : '<i class="u">不定</i>') + '</div>'
+        + '<div class="wten-body">'
+        + (s.role ? '<div class="wten-role">' + esc(s.role) + '</div>' : '')
+        + (s.content ? '<div class="wten-c">' + esc(s.content) + '</div>' : '')
+        + (s.en ? '<div class="wten-en">' + esc(s.en) + '</div>' : '')
+        + (s.zh ? '<div class="wten-zh">' + esc(s.zh) + '</div>' : '')
+        + (s.pattern ? '<div class="wten-pat">句式公式：' + esc(s.pattern) + '</div>' : '')
+        + (s.tip ? '<div class="wten-tip">' + esc(s.tip) + '</div>' : '')
+        + '</div></div>';
+    });
+    th += '</div>';
+    html += '<div class="wbox"><h4>十句骨架 · 十句五定<span class="k">句 1/5/6/9/10 是定句 · 左边范文就是这十句拼成</span></h4>' + th + '</div>';
   }
   /* 情节脉络（读后续写专用）：先帮学生把原文故事捋顺，再谈怎么写 */
   if (isCont && p.plotLine) {
@@ -5993,24 +6074,6 @@ function writeRightHtml(p) {
         + pl.plan.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>';
     }
     if (ph) html += '<div class="wbox"><h4>情节脉络<span class="k">先捋顺故事</span></h4>' + ph + '</div>';
-  }
-
-  /* 十句骨架（读后续写专用）：5 个定句 + 5 个不定句，每句挂一个句式 */
-  if (isCont && p.tenSents && p.tenSents.length) {
-    let th = '<div class="wten">';
-    p.tenSents.forEach((s) => {
-      const fx = !!s.fixed;
-      th += '<div class="wten-row' + (fx ? ' fixed' : '') + '">'
-        + '<div class="wten-no">' + esc(s.no == null ? '' : s.no) + (fx ? '<i>定</i>' : '<i class="u">不定</i>') + '</div>'
-        + '<div class="wten-body">'
-        + (s.role ? '<div class="wten-role">' + esc(s.role) + '</div>' : '')
-        + (s.content ? '<div class="wten-c">' + esc(s.content) + '</div>' : '')
-        + (s.pattern ? '<div class="wten-pat">句式：' + esc(s.pattern) + '</div>' : '')
-        + (s.tip ? '<div class="wten-tip">' + esc(s.tip) + '</div>' : '')
-        + '</div></div>';
-    });
-    th += '</div>';
-    html += '<div class="wbox"><h4>十句骨架 · 十句五定<span class="k">句 1/5/6/9/10 是定句 · 每句挂一个句式</span></h4>' + th + '</div>';
   }
 
   /* 2026-09-26：应用文按「内容 / 结构 / 语言」三维度分析 —— 平时训练讲评的标准动作 */
