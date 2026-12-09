@@ -2366,7 +2366,10 @@ const PARSE_PROMPT = [
 '     plan 写 3 条「30 秒动笔前规划」：①先定结果 —— 结尾一定要落在和好 / 解决 / 成长上；',
 '     ②再排节奏 —— 两段各安排一次「卡住」和一次「行动」；③不加新人物、不加原文没提过的情节。',
 '   · tenSents：固定 10 句 = 两段（句 1～5 第一段，句 6～10 第二段），**功能和句式都按位置写死，照《十句五定》的标准来**：',
-'     句 1（定）醒悟句 · 段首句 +「我意识到错在我」：It dawned on me that … / It struck me that … / I came to realize that …；',
+'     句 1（定）衔接句 · 先接住卷面段首句，再写角色情感 —— **不必是醒悟句**：段首句本身已是「我意识到…」就只补情绪',
+'     （A strong sense of guilt welled up in my heart. / Tears blurred my vision. / My heart ached with regret.）；',
+'     段首句只是动作或场景，才用醒悟句（It dawned on me that … / It struck me that … / I came to realize that …）；',
+'     这一句和句 6 都要写情绪，但**开头别一模一样**：句 1 用 A strong sense of … / Tears … / My heart …，句 6 再用 A wave of … / A surge of …；',
 '     句 2（不定）行动目标 · 非谓语：Determined to … / Motivated by … / Eager to …, I finally understood that …；',
 '     句 3（不定）障碍 1 · 心里发慌 · with 复合结构：With my heart pounding wildly and my mind filled with …, I feared that …；',
 '     句 4（不定）行动 1 · 放下骄傲 · 倒装：Only then did I … / Not until that moment did I … / Never had I felt such a strong desire to …；',
@@ -2376,9 +2379,9 @@ const PARSE_PROMPT = [
 '     句 8（不定）行动 2 · 开口道歉 · 强调句：It was my … that … / It was not until … that …；',
 '     句 9（定）结局 · 和好 + 后续 · 固定句式：It wasn’t long before … / Before long, …；',
 '     句 10（定）升华 · 点出道理 · 固定句式：What I learned that day was that … / What this experience taught me was that …。',
-'     **十句十式、一种只准出现一次**（with 只在句 3，非谓语只在句 2，倒装只句 4 和句 7 且引导词不同）—— 撞车＝不合格。',
+'     **十句十式、一种只准出现一次**（句 1 固定情感句、句 2 非谓语、句 3 with、句 4 / 句 7 倒装且引导词不同、句 6 无灵主语，其余各归各位）—— 撞车＝不合格。',
 '     **每句必须给四个字段**：content（中文，这句写什么）、**en（成品英文句，直接进作文，不许带 [ ] 占位符）**、',
-'     zh（这句的中文翻译）、pattern（句式公式，带 [ ] 占位，如 It dawned on me that [ ], and a strong sense of [情绪名词] welled up in my heart.）。',
+'     zh（这句的中文翻译）、pattern（句式公式，带 [ ] 占位，如 A strong sense of [情绪名词] welled up in my heart when [动作].）。',
 '     **句 1 和句 6 的 en 必须以卷面段首句开头**（照抄或近义承接），再往下接本句句式 —— 这样十句连起来就是完整两段；',
 '     **十句合计 165～185 词**（每句 12～22 词），**范文就是这十句按序拼接，不许另写别的句子**。',
 '     **词汇只用高中 3500 词**：uncontrollably 换 hard / without control，profound、utter、despise、anguish、melancholy 不用；',
@@ -3125,7 +3128,7 @@ function rescuePrompt(kind, seg) {
               + '内容按上面「写作类」的字段要求填：task（写作要求）/ plotLine（情节脉络：summary / conflict / arc / openers / plan 三条规划）/ '
               + '**tenSents（十句五定：句 1/5/6/9/10 定句 —— 醒悟写情感 / 段间过渡 / 写心理 / 交代结局 / 点睛升华；'
               + '句 2/3/4/7/8 不定句 —— 做啥遇坎 / 障碍1 / 行动1 / 障碍2 / 行动2；句式一位一句、十句十种不重复：'
-              + '醒悟句 / 非谓语 / with 复合结构 / Only then 倒装 / 从句 / 无灵主语 / Hardly 倒装 / 强调句 / 结局句 / 升华句；'
+              + '固定情感句（段首句+情绪，不必醒悟）/ 非谓语 / with 复合结构 / Only then 倒装 / 从句 / 无灵主语 / Hardly 倒装 / 强调句 / 结局句 / 升华句；'
               + '每句都给 content + en 成品句 + zh + pattern（带 [ ] 占位），十句按序拼起来就是范文，词汇只用高中 3500 词）** / '
               + 'outline / sample（续写范例**两段合计 165～185 词，写不足 160 词会被扣分**，英文配中文翻译）/ expressions（高分句式与短语，**每条都要带 kind（phrase / newmeaning）和 ex 例句 + exZh 翻译**）；'
               + 'paragraphs 放故事原文（逐段，配中文翻译）。'
@@ -3680,7 +3683,7 @@ const CHUNK_KIND_HINT = {
     + 'plotLine（情节脉络：summary 原文脉络逐条 / conflict 矛盾点 / arc 情节线 / openers 两段段首句 / **bridge 段间衔接** / plan 30 秒规划 3 条）、'
     + '**tenSents（十句五定：句 1/5/6/9/10 是定句，功能由位置写死 —— 句 1 醒悟写情感、句 5 段间过渡、句 6 写心理、'
     + '句 9 紧贴原文交代结局、句 10 点睛升华；句 2/3/4/7/8 不定句负责做啥遇坎 / 障碍 / 行动；'
-    + '句式一位一句、十句十种不重复（醒悟句 / 非谓语 / with 复合结构 / Only then 倒装 / 从句 / 无灵主语 / Hardly 倒装 / 强调句 / 结局句 / 升华句）；'
+    + '句式一位一句、十句十种不重复（固定情感句（段首句+情绪，不必醒悟）/ 非谓语 / with 复合结构 / Only then 倒装 / 从句 / 无灵主语 / Hardly 倒装 / 强调句 / 结局句 / 升华句）；'
     + '每句都给 content + en 成品句 + zh + pattern（带 [ ] 占位），十句按序拼起来就是范文，词汇只用高中 3500 词）**、'
     + 'outline（两段各写什么）、sample（续写范例，两段共约 10 句，**两段合计必须 165～185 词 —— 写 150 词左右或更少算不合格，会被扣分，必须写足**，英文 + 中文翻译）、expressions（高分句式，3～6 条，**每条必须带 kind（phrase / newmeaning）+ ex 例句 + exZh 翻译**）。'
     + '**task、sample、tenSents 一个都不能少。**'
@@ -4595,7 +4598,14 @@ function tenPatKey1(s) {
   if (/^before\s+long\b/i.test(s) || /^from\s+then\s+on\b/i.test(s)) return '结局句';
   if (/^what\s+i\s+(learned|learnt|realised|realized)\b/i.test(s)) return '升华句';
   if (/^never\s+had\s+i\b/i.test(s)) return '升华句';
-  if (/^a\s+(wave|mixture|flood|surge|rush|sense|feeling|storm)\b/i.test(s)) return '无灵主语';
+  /* 2026-12-09：无灵主语再细分 —— 句 1 常写 A strong sense of …，句 6 常写 A wave of …，
+     两句措辞本来就不同，不算撞车；只有同一种开头才算重复。 */
+  if (/^a\s+wave\b/i.test(s)) return 'A wave of 句式';
+  if (/^a\s+(surge|rush|flood|storm)\b/i.test(s)) return 'A surge of 句式';
+  if (/^a\s+(strong\s+)?sense\b/i.test(s)) return 'A sense of 情绪句';
+  if (/^a\s+mixture\b/i.test(s)) return 'A mixture of 句式';
+  if (/^a\s+(feeling|mixture of feelings)\b/i.test(s)) return 'A feeling of 句式';
+  if (/^(my|his|her)\s+(hands|heart|mouth)\b/i.test(s)) return '身体反应句';
   if (/^it\s+(was|is)\b/i.test(s) && /\bthat\b/i.test(s)) return '强调句';
   if (/^(having|doing|done|filled|determined|seeing|hearing|realizing|realising|not\s+knowing|without\s+saying|overwhelmed|caught|tired|worried)\b/i.test(s)) return '非谓语';
   if (/^(as\s+soon\s+as|when|after|before|while|once|though|although|even\s+though)\b/i.test(s)) return '从句';
@@ -4637,7 +4647,7 @@ function tenSentsRescueNote(dup, wc) {
     : '上一遍 tenSents 十句合计只有 ' + wc + ' 个英文单词，太短了 —— 十句就是范文，必须写够 165～185 词。';
   return '\n\n【本次特别要求 · 十句五定要重做】' + why
     + '请整段重做 tenSents（10 句一句不少），十句按下面序列一位一句、一种只准出现一次：'
-    + '句 1 醒悟句（It dawned on me that …）；句 2 非谓语作状语；句 3 with 复合结构；'
+    + '句 1 衔接句（先用卷面段首句，再补情绪句；段首句已是「我意识到」就不要再写醒悟句）；句 2 非谓语作状语；句 3 with 复合结构；'
     + '句 4 Only then 倒装；句 5 从句；句 6 无灵主语；句 7 Hardly … when 倒装；句 8 强调句；'
     + '句 9 结局句（It wasn’t long before …）；句 10 升华句（What I learned that day was that …）。'
     + '句 1 和句 6 的 en 必须以卷面段首句开头，十句按序拼起来就是完整两段，合计 165～185 词（每句 12～22 词）。'
