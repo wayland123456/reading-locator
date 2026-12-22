@@ -13,7 +13,7 @@
    版本号由 publish.js 自动维护（内容 hash），不要手改。
    本地双击 file:// 打开时取不到 version.txt，会静默跳过，不影响使用。 */
 (function () {
-  var APP_VER = 'fa548cd997';
+  var APP_VER = 'dced609665';
   try {
     var x = new XMLHttpRequest();
     x.open('GET', './version.txt?t=' + Date.now(), true);
@@ -713,6 +713,15 @@ body.write-mode .vtab[data-view="single"]{display:none}
 .gans.on .tog{color:var(--ok);border-color:#b7e3ca}
 .gans.flash{animation:ganFlash 1.1s ease}
 @keyframes ganFlash{0%,100%{box-shadow:0 0 0 0 rgba(26,155,82,0)}40%{box-shadow:0 0 0 5px rgba(26,155,82,.2)}}
+/* 2026-12-22：语法填空「改答案」改成原地输入 —— 语法填空没有选项，旧版点了「改答案」没有东西可点。
+   答案里可以写多个可接受写法（用 / 隔开，如 that/which）。 */
+.gans-edit{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
+.gans-edit input{
+  font-family:Consolas,Monaco,monospace;font-size:1.1rem;font-weight:700;color:var(--ok);
+  border:1.5px solid var(--ok);border-radius:9px;padding:5px 12px;min-width:190px;max-width:100%;
+  background:#fff;outline:none;box-shadow:0 0 0 3px rgba(26,155,82,.13);
+}
+.gans-edit .gtip{font-size:.72rem;color:var(--text-3)}
 
 .hidden{display:none !important}
 
@@ -6370,12 +6379,14 @@ function qHtml(q, kind) {
     /* 自检标出来的「答案/解析疑似不一致」——只在题号上挂个小黄签，不改答案 */
     +   (q.suspect ? '<span class="qtype warn" title="' + esc(q.suspect) + '">⚠ 待复核</span>' : '')
     + '</div>'
-    + (kind === 'grammar' ? grammarBody(q) : '<div class="opts' + (kind === 'cloze' ? ' two' : '') + '">' + optsHtml(q) + '</div>')
+    + ((kind === 'grammar' || !(q.options && q.options.length)) ? grammarBody(q) : '<div class="opts' + (kind === 'cloze' ? ' two' : '') + '">' + optsHtml(q) + '</div>')
     + '<div class="qbtns">'
     +   '<button class="qb' + shown + '" data-ev="' + esc(q.no) + '">📄 显示原文</button>'
     +   '<button class="qb' + ansShown + '" data-ans="' + esc(q.no) + '">✔ 显示答案</button>'
     +   '<button class="qb' + (isEditing ? ' on' : '') + '" data-ansedit="' + esc(q.no) + '"'
-    +     ' title="' + (isEditing ? '取消，保持原答案' : '点这里，再点任意选项即可改成新答案') + '">'
+    +     ' title="' + (isEditing ? '取消，保持原答案'
+                     : ((q.options && q.options.length) ? '点这里，再点任意选项即可改成新答案'
+                                                        : '点这里，直接输入新答案（多个写法用 / 隔开，如 that/which）')) + '">'
     +     (isEditing ? '✕ 取消' : '✎ 改答案') + '</button>'
     +   '<button class="qb warn' + (isPicking ? ' picking' : '') + '" data-repick="' + esc(q.no) + '">'
     +     (isPicking ? '请点左侧句子…' : '✎ 改对应句') + '</button>'
@@ -6652,21 +6663,72 @@ function optsHtml(q) {
    题干里没有的才单列出来。没给提示词也要说一声「无提示词」—— 学生得知道这题没线索。 */
 function grammarBody(q) {
   const revealed = !!q.__ans;
+  const editing = !!q.__editing;
   const ans = String(q.answer || '').trim();
   const hint = hintInStem(q) ? '' : (q.hint ? '提示词：<b>' + esc(q.hint) + '</b>' : '无提示词');
+  /* 2026-12-22：语法填空没有选项可点，点「✎ 改答案」后不能像选择题那样“点选项改答案” ——
+     这里直接原地变成输入框：改完按 Enter 或点「保存」，Esc 或「取消」保持原答案。 */
+  const chip = editing
+    ? '<span class="gans-edit">'
+      + '<input type="text" class="gans-in" data-gin="' + esc(q.no) + '" value="' + esc(ans) + '"'
+      + ' placeholder="如 that/which" autocomplete="off" spellcheck="false"'
+      + ' aria-label="第 ' + esc(q.no) + ' 题答案">'
+      + '<button class="qmini ok" data-gsave="' + esc(q.no) + '">保存</button>'
+      + '<button class="qmini" data-gcancel="' + esc(q.no) + '">取消</button>'
+      + '<span class="gtip">多个写法用 / 隔开（如 that/which）</span>'
+      + '</span>'
+    : '<div class="gans' + (revealed ? ' on' : '') + '" data-gans="' + esc(q.no) + '">'
+      + (revealed
+          ? '<span class="val">' + esc(ans || '—') + '</span><span class="tog">隐藏</span>'
+          : '<span class="val">点击显示答案</span><span class="tog">答案</span>')
+      + '</div>';
   return '<div class="gbody">'
     + '<div class="grow">'
     +   (hint ? '<span class="ghint">' + hint + '</span>' : '')
-    +   '<div class="gans' + (revealed ? ' on' : '') + '" data-gans="' + esc(q.no) + '">'
-    +   (revealed
-          ? '<span class="val">' + esc(ans || '—') + '</span><span class="tog">隐藏</span>'
-          : '<span class="val">点击显示答案</span><span class="tog">答案</span>')
-    +   '</div>'
+    +   chip
     + '</div>'
     + (q.options && q.options.length
         ? '<div class="opts">' + optsHtml(q) + '</div>'
         : '')
     + '</div>';
+}
+
+/* ---------- 语法填空改答案（2026-12-22 新增） ----------
+   ① 答案允许写多个可接受写法：「that/which」「that / which」「that 或 which」都行，页面原样显示；
+   ② 保存后，若旧解析里已经同时讲到了这些写法（如原解析本来就写着「用that或which」），
+      视为对得上，不重写解析；否则沿用选择题改答案的流程：标「过期」并自动重写。 */
+function answerAlts(s) {
+  return String(s || '').split(/\s*[\/／;；,，]\s*|\s+(?:or|或)\s+/i)
+    .map(function (x) { return x.trim(); }).filter(Boolean);
+}
+function explainCoversAnswer(q) {
+  const ex = String(q.explain || '').toLowerCase();
+  const alts = answerAlts(q.answer);
+  if (!ex || !alts.length) return false;
+  return alts.every(function (a) {
+    const w = a.toLowerCase();
+    if (!/^[a-z][a-z'-]*$/.test(w)) return ex.indexOf(w) >= 0;
+    const e = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(^|[^a-z])' + e + '([^a-z]|$)').test(ex);
+  });
+}
+function saveGrammarAnswer(q, raw) {
+  if (!q) return;
+  const nv = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+  if (!nv) { toast('答案不能为空 —— 点「取消」可保持原答案', 'warn'); return; }
+  const was = String(q.answer || '').trim();
+  q.__editing = false;
+  if (nv === was) { renderView(); return; }
+  q.answer = nv;
+  q.__ans = true;
+  q.__shown = false;
+  /* 旧解析已经覆盖新答案（如 that→that/which）就不必重写；否则按旧答案记一笔，走自动重写 */
+  q.explainFor = explainCoversAnswer(q) ? nv : (q.explainFor || was);
+  if (String(q.explainFor) === String(q.answer)) q.explainFor = '';
+  q.suspect = '';
+  toast('第 ' + q.no + ' 题答案已改为 ' + nv, 'ok');
+  renderView(); save();
+  if (q.explain && isExplainStale(q)) rewriteExplain(q);
 }
 
 /* 题干里是不是已经带着提示词了 —— 带了就不在下面重复一遍。
@@ -6830,9 +6892,31 @@ $('#content').addEventListener('click', (e) => {
       q.__ans = true;
       q.__shown = false;
       S.activeQ = q.no;
-      toast('现在点任意选项，即可把答案改成它');
+      toast((q.options && q.options.length)
+        ? '现在点任意选项，即可把答案改成它'
+        : '直接输入新答案；多个可接受写法用 / 隔开（如 that/which）');
     }
     renderView();
+    if (q.__editing && !(q.options && q.options.length)) {
+      const inp = document.querySelector('[data-gin="' + q.no + '"]');
+      if (inp) { inp.focus(); try { inp.select(); } catch (e3) {} }
+    }
+    return;
+  }
+
+  /* 语法填空改答案：保存 / 取消 */
+  const gs = t.closest('[data-gsave]');
+  if (gs) {
+    const q = curQ(gs.dataset.gsave);
+    const box = gs.closest('.gbody');
+    const inp = box ? box.querySelector('[data-gin]') : null;
+    if (q) saveGrammarAnswer(q, inp ? inp.value : '');
+    return;
+  }
+  const gc = t.closest('[data-gcancel]');
+  if (gc) {
+    const q = curQ(gc.dataset.gcancel);
+    if (q) { q.__editing = false; renderView(); }
     return;
   }
 
@@ -7175,6 +7259,21 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'Escape') {
     if (S.picking) { S.picking = null; renderView(); }
     else if (S.activeQ != null) { S.activeQ = null; renderView(); }
+  }
+});
+
+/* 语法填空改答案的输入框：Enter 保存、Esc 取消（输入时不触发全局 ← → 切题，全局处理器已排除 INPUT） */
+$('#content').addEventListener('keydown', (e) => {
+  const inp = e.target && e.target.closest ? e.target.closest('[data-gin]') : null;
+  if (!inp) return;
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const q = curQ(inp.dataset.gin);
+    if (q) saveGrammarAnswer(q, inp.value);
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    const q = curQ(inp.dataset.gin);
+    if (q) { q.__editing = false; renderView(); }
   }
 });
 
